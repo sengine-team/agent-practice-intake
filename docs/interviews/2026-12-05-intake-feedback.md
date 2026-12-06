@@ -25,7 +25,10 @@ New product ideas, changes to existing behavior, UI commentary and feedback deli
 - “an easy way to explain when a ui needs work” — same request.
 - “I think it's probably better for me to read” — same request. Reading is the proposed default. The owner can change it.
 
+- “can it live in individual repos and generate beads?” — two candidate wants: keep the interview alongside its project and export accepted work as Beads issues. Export timing is an agent suggestion. Neither request has been filed.
+
 ## Open questions
+- Should generated beads represent an entire accepted request or the individual implementation tasks?
 
 - After trying the first written readback, what should change?
 
