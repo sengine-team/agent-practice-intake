@@ -29,6 +29,16 @@ The proposed next step is to link each spec back to the requests it covers and g
 - **A view from either end.** From an interview, show the request, spec, tasks and delivery evidence. From a spec, show the motivating requests and original feedback. Read status from the record that owns it.
 - **Optional Beads export.** The existing plan chose Markdown for feature requests. Beads remains a candidate for implementation queues. Before adopting it, try one accepted request in one repo. Link each independently checkable task to its spec and criterion, repeat the export to check for duplicates, and verify that a worker can identify ready work. No exporter or pilot result exists in Intake today.
 
+## Interview practices from the research
+
+- **Map rules to examples.** Take one desired outcome, write a rule, and show a concrete example. Try an exception. Save unanswered questions alongside the examples. The requirements deep dive identifies this practice, Example Mapping, as the closest fit for the owner reviewing an agent's draft (§3.1).
+- **Ask about choices that change behavior.** Inspect the repo to settle current behavior. When two reasonable outcomes remain, show the owner where they differ. The deep dive summarizes research on selecting clarifying questions and reviewing agent-proposed tests (§4.2). The solo-founder evidence review rates the broader clarification findings as moderate.
+- **Try a small complete workflow for a greenfield idea.** Describe the first useful outcome, the constraints it must respect and what the owner would need to see before extending it. Revisit the requirements after trying it. The evidence review classifies story mapping and walking skeletons as practitioner methods.
+- **Keep the source of a requirement.** Preserve the observation or quote, who supplied it and how the owner refined it. The deep dive's traceability review (§1) explains why recovering a requirement's origin matters. The proposed spec view would make that evidence reachable from a task.
+- **Decide what finishes the first version.** The solo-founder workflow has a short template for the intended outcome, scope, exclusions, verification and open questions. Use the relevant prompts when drafting a spec.
+
+Evidence ratings and corrections: `agent-practice-research:sources/solo-founder-specs-scope-shipping-docs/solo-founder-specs-scope-shipping/09-08-evidence-quality.md`. Worked templates: the adjacent `09-07-solo-workflows-and-templates.md`. These sources inform the pilot. Intake has no local comparison of interview methods or task trackers yet.
+
 ## Research and planning
 
 - Family intake plan and earlier tracker decision — `agent-practice-building:docs/superpowers/plans/2026-12-02-owner-intake-and-run-loop.md`
