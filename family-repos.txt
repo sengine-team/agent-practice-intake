@@ -1,0 +1,11 @@
+agent-practice-architecture /mnt/work/projects/agent-practice-architecture
+agent-practice-building /mnt/work/projects/agent-practice-building
+agent-practice-builds /mnt/work/projects/agent-practice-builds
+agent-practice-diagramming /mnt/work/projects/agent-practice-diagramming
+agent-practice-docs /mnt/work/projects/agent-practice-docs
+intake /mnt/work/projects/agent-practice-intake
+agent-practice-research /mnt/work/projects/agent-practice-research
+agent-practice-runs /mnt/work/projects/agent-practice-runs
+agent-practice-shared-knowledge /mnt/work/projects/agent-practice-shared-knowledge
+agent-practice-sprawl /mnt/work/projects/agent-practice-sprawl
+agent-practice-writing-code /mnt/work/projects/agent-practice-writing-code
