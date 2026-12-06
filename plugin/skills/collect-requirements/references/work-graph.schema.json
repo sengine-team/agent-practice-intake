@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Graph records owned by one Markdown document",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "kind", "links"],
+    "properties": {
+      "id": {"$ref": "#/$defs/id"},
+      "kind": {"enum": ["observation", "request", "rule", "criterion", "task"]},
+      "check": {"type": "string", "minLength": 1},
+      "state": {"enum": ["open", "in_progress", "done", "cancelled"]},
+      "links": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "part_of": {"$ref": "#/$defs/id"},
+          "governed_by": {"$ref": "#/$defs/ids"},
+          "originates_from": {"$ref": "#/$defs/ids"},
+          "blocked_by": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["target", "release_check"],
+              "properties": {
+                "target": {"$ref": "#/$defs/id"},
+                "release_check": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        }
+      }
+    },
+    "allOf": [
+      {"if": {"properties": {"kind": {"const": "task"}}}, "then": {"required": ["state", "check"]}, "else": {"not": {"required": ["state"]}}},
+      {"if": {"properties": {"kind": {"const": "criterion"}}}, "then": {"required": ["check"]}}
+    ]
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*$"},
+    "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+  }
+}
