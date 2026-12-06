@@ -17,7 +17,7 @@ Level: I1
 - **Last verified:** 2026-10-16
 - **Read when:** filing or migrating a requested capability that is not yet a bug, spec, or implementation plan.
 - **Search terms:** feature request, capability request, product request, issue subtype, request template.
-- **Relates to:** [issues convention](../issues/README.md); [authoring by kind](../../AGENT-PRACTICE-DOCS.md)
+- **Relates to:** [authoring by kind](../../AGENT-PRACTICE-DOCS.md)
 
 ## Purpose
 
@@ -47,7 +47,7 @@ This is a configurable path exclusion, not subtype-aware conformance.
   `Status: retired` via `doc-retirer`.
 - **Link it:** reference every new feature request from a governed doc such as
   [`../context/intent-map.md`](../context/intent-map.md),
-  [`../context/current-state.md`](../context/current-state.md), or the accepting
+  or the accepting
   spec/plan.
 - **Stage + reindex:** stage the new request, then run `agent-practice-docs reindex` and
   `agent-practice-docs check --strict` in the same turn.

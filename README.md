@@ -8,3 +8,5 @@ last_verified: 2026-12-05
 Tell the agent “collect requirements” and describe a new idea, a change, or something awkward on screen. Dictation into chat works as input. Read the agent's summary and correct any item before deciding what should become work.
 
 [Interview workflow](plugin/skills/collect-requirements/SKILL.md) · [Current interview and proposed request](docs/context/intent-map.md)
+
+[Feature request format](docs/feature-requests/README.md)
