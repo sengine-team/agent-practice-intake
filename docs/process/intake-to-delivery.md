@@ -15,7 +15,7 @@ last_verified: 2026-12-05
 
 Give the owner a short written summary to review. Preserve the original observation when the owner corrects an interpretation. Intake drafts requests as **Proposed**. The owner decides which to accept. Route a demonstrated failure of existing behavior through the affected project's bug workflow.
 
-The [interview skill](../../plugin/skills/collect-requirements/SKILL.md) defines collection. Agent Practice Docs owns the [feature request format](../feature-requests/README.md). The [feedback interview](../interviews/2026-12-05-intake-feedback.md) and its [proposed request](../feature-requests/2026-12-05-review-intake.md) are a worked pair.
+The [interview skill](../../plugin/skills/collect-requirements/SKILL.md) defines collection. The [intake diagram](../diagrams/intake-to-delivery.png) shows its branches. Agent Practice Docs owns the [feature request format](../feature-requests/README.md). The [feedback interview](../interviews/2026-12-05-intake-feedback.md) and its [proposed request](../feature-requests/2026-12-05-review-intake.md) are a worked pair.
 
 ## How accepted requests connect to specs and delivery
 

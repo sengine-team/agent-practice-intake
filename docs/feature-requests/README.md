@@ -2,7 +2,7 @@
 Status: active
 Owner: agent-practice-docs
 Created: 2026-07-01
-Last verified: 2026-10-16
+Last verified: 2026-12-06
 Kind: process
 Level: I1
 ---
@@ -14,10 +14,10 @@ Level: I1
 - **Kind:** process
 - **Status:** active
 - **Level:** I1
-- **Last verified:** 2026-10-16
+- **Last verified:** 2026-12-06
 - **Read when:** filing or migrating a requested capability that is not yet a bug, spec, or implementation plan.
 - **Search terms:** feature request, capability request, product request, issue subtype, request template.
-- **Relates to:** [authoring by kind](../../AGENT-PRACTICE-DOCS.md)
+- **Relates to:** [request template](TEMPLATE.md), [intake to delivery](../process/intake-to-delivery.md)
 
 ## Purpose
 
