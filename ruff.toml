@@ -1,0 +1,6 @@
+line-length = 88
+
+[lint]
+select = ["ALL"]
+# Standalone scripts: no package, no copyright header, print is the output.
+ignore = ["INP001", "CPY001", "T201", "D203", "D213", "COM812"]

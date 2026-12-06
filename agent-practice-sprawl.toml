@@ -1,0 +1,46 @@
+[growth]
+mode = "observe"
+dup_min_lines = 8
+source = ["scripts/*.py", "plugin/skills/**/*.md", "plugin/skills/**/*.json"]
+tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
+generated = []
+vendor = []
+
+[graph]
+# A standalone check script run by `just check-work-graphs`; it imports nothing local.
+loose = ["scripts/check_work_graphs.py"]
+
+[hygiene]
+require_files = ["AGENTS.md"]
+pytest_timeout = false
+max_unpushed_commits = 30
+
+[[module]]
+name = "tests"
+paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
+budget_lines = 0
+reason = "Set by agent-practice-sprawl init 2026-12-06: current size plus 15%. Owner to review."
+
+[[module]]
+name = "scripts"
+paths = ["scripts/**"]
+budget_lines = 212
+reason = "Set 2026-12-06: 184 lines plus 15%. Owner to review."
+owns = "Check work-graph YAML in this repo against the bundled schema."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "skills"
+paths = ["plugin/skills/**"]
+budget_lines = 315
+reason = "Set 2026-12-06: 274 lines of skill text and schema plus 15%. Owner to review."
+owns = "Interview, filing, grooming and run-planning instructions agents follow, with the work-graph convention and schema."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "unassigned"
+paths = []
+budget_lines = 0
+reason = "Set by agent-practice-sprawl init 2026-12-06: current size plus 15%. Owner to review."

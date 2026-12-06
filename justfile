@@ -1,0 +1,40 @@
+# agent-practice-intake task runner. `just` lists the recipes; `just check` is the full gate.
+set shell := ["sh", "-eu", "-c"]
+set positional-arguments
+
+py := "uv run --no-project --with jsonschema --with pyyaml"
+
+# List available recipes.
+default:
+    @just --list --unsorted
+
+# Run every repository check.
+check: check-plugin check-work-graphs lint docs agent-practice-sprawl
+
+# Full CI gate.
+ci: check
+
+# Check that both plugin manifests parse and agree, and the bundled request template matches the repo's.
+check-plugin:
+    jq -e '.name == "agent-practice-intake" and (.version | type == "string")' plugin/.claude-plugin/plugin.json >/dev/null
+    jq -e -n --slurpfile a plugin/.claude-plugin/plugin.json --slurpfile b plugin/.codex-plugin/plugin.json '$a[0].name == $b[0].name and $a[0].version == $b[0].version and $a[0].description == $b[0].description' >/dev/null
+    cmp docs/feature-requests/TEMPLATE.md plugin/skills/collect-requirements/references/feature-request.md
+
+# Check work-graph YAML: schema, duplicate IDs and self-links. Links between nodes are not resolved.
+check-work-graphs:
+    {{ py }} python scripts/check_work_graphs.py
+
+# Lint, format-check and type-check the Python scripts.
+lint:
+    uvx ruff check scripts
+    uvx ruff format --check scripts
+    {{ py }} --with types-PyYAML --with types-jsonschema --with basedpyright basedpyright
+
+# Check the documentation graph.
+docs:
+    agent-practice-docs reindex >/dev/null
+    agent-practice-docs check --strict
+
+# Compare growth with the Sprawl baseline. Pass options such as --format json.
+agent-practice-sprawl *args:
+    agent-practice-sprawl check --no-update "$@"

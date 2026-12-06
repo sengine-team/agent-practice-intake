@@ -14,3 +14,5 @@ Tell the agent “collect requirements” and describe a new idea, a change, or 
 [From owner feedback to delivered work](docs/process/intake-to-delivery.md)
 
 [Backlog grooming](plugin/skills/groom-backlog/SKILL.md) · [Work graph fields and example](plugin/skills/collect-requirements/references/work-graph.md)
+
+Run `just check` to verify a change. `just` lists the narrower checks.
