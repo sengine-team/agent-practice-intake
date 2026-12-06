@@ -10,3 +10,5 @@ Tell the agent “collect requirements” and describe a new idea, a change, or 
 [Interview workflow](plugin/skills/collect-requirements/SKILL.md) · [Current interview and proposed request](docs/context/intent-map.md)
 
 [Feature request format](docs/feature-requests/README.md)
+
+[From owner feedback to delivered work](docs/process/intake-to-delivery.md)
