@@ -23,9 +23,9 @@ Put the link to the spec or plan in the request's **Handoff Target**. A small ch
 
 The proposed next step is to link each spec back to the requests it covers and give its acceptance criteria stable labels. Each implementation task can then name the criterion it delivers. Record the check and delivery evidence in the request's **Resolution**. The owner judges whether the original need was met.
 
-## Proposed improvements
+## Repo-local intake and proposed improvements
 
-- **Repo-local intake.** Save single-project interviews beside the project. Keep central Intake for greenfield ideas and work spanning repos. The current skill saves all interviews centrally.
+- **Repo-local intake.** Save single-project interviews beside the project. Keep central Intake for greenfield ideas and work spanning repos. The skill now keeps interviews in a single project when installed in that repo; shared or unassigned work uses central Intake.
 - **A view from either end.** From an interview, show the request, spec, tasks and delivery evidence. From a spec, show the motivating requests and original feedback. Read status from the record that owns it.
 - **Optional Beads export.** The existing plan chose Markdown for feature requests. Beads remains a candidate for implementation queues. Before adopting it, try one accepted request in one repo. Link each independently checkable task to its spec and criterion, repeat the export to check for duplicates, and verify that a worker can identify ready work. No exporter or pilot result exists in Intake today.
 
