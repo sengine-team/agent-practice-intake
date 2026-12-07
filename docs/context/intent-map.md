@@ -10,5 +10,7 @@ last_verified: 2026-12-07
 - [Automated Immich upgrades interview](../interviews/2026-12-07-immich-auto-upgrade.md)
 - [Automated Immich upgrades request](../feature-requests/2026-12-07-immich-auto-upgrade.md)
 - [Agent-reviewed major Immich upgrades request](../feature-requests/2026-12-07-immich-major-agent-review.md)
+- [Pdomain toolkit interview](../interviews/2026-12-07-pdomain-toolkit.md)
+- [Pdomain OCR toolkit request](../feature-requests/2026-12-07-pdomain-ocr-toolkit.md)
 - [Intake, specs, and delivery](../process/intake-to-delivery.md)
 - [Intake diagrams](../diagrams/README.md)
