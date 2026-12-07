@@ -1,11 +1,13 @@
 ---
 kind: process
 status: active
-last_verified: 2026-12-05
+last_verified: 2026-12-07
 ---
 # Intake work
 
 - [Feedback interview](../interviews/2026-12-05-intake-feedback.md)
 - [Proposed review workflow](../feature-requests/2026-12-05-review-intake.md)
+- [Automated Immich upgrades interview](../interviews/2026-12-07-immich-auto-upgrade.md)
+- [Automated Immich upgrades request](../feature-requests/2026-12-07-immich-auto-upgrade.md)
 - [Intake, specs, and delivery](../process/intake-to-delivery.md)
 - [Intake diagrams](../diagrams/README.md)
