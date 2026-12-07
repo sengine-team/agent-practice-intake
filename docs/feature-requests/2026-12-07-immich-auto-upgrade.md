@@ -12,7 +12,7 @@ last_verified: 2026-12-07
 - **Level:** I1
 - **Last verified:** 2026-12-07
 - **Request type:** Feature request
-- **Request state:** Proposed
+- **Request state:** Accepted
 - **Priority:** Medium - removes manual toil while protecting the photo library
 - **Requester / source:** Owner, intake interview
 - **Read when:** evaluating, triaging, designing, or implementing automated Immich upgrades on `omarchy-basement`.
@@ -75,7 +75,7 @@ Add a root-owned supervisor script (`bin/immich-auto-upgrade`) and systemd timer
 ## Open Questions
 
 - `intake:q-immich-version-scope` (**answered 2026-12-07**): Auto-apply non-breaking same-major minor and patch releases (`v3.x.y`) after soak and guardrails; major versions route to [Agent-reviewed major Immich upgrades](2026-12-07-immich-major-agent-review.md).
-- `intake:q-immich-rollback-policy` (`human_decides`): Auto-rollback (`rollback` + `--confirm`) when unblocked on step 10/11 failure, or stop and wait for manual rollback?
+- `intake:q-immich-rollback-policy` (**answered 2026-12-07**): Auto-rollback (`rollback` + `--confirm`) when unblocked on step 10/11 failure, and open `hold:immich-upgrade`.
 - `intake:q-immich-schedule` (**answered 2026-12-07**): Daily at `01:00` on `omarchy-basement` (with 72-hour release soak).
 - `intake:q-immich-pin-drift-notice` (`assume_pending_override`): Raise `notice:immich-upgraded` on success.
 - `intake:q-immich-cleanup-policy` (`assume_pending_override`): Keep 14-day cleanup manual; add `immich-upgrade` case to `alert-agent`.
@@ -91,8 +91,8 @@ Add a root-owned supervisor script (`bin/immich-auto-upgrade`) and systemd timer
 
 ## Handoff Target
 
-Once accepted by the owner, hand off to an implementation plan in `immich-config:plans/` (with Complexity budget and Library search sections per `agent-practice-sprawl`, and verification handoff per `agent-practice-builds`), plus an optional small follow-up patch in `machine-configuration-omarchy-main:update-rollout/libexec/alert-agent`.
+`immich-config:plans/08-automated-immich-upgrades.md` (Wave 1 implementation plan with Sprawl complexity budgets and build verification handoff), plus optional `machine-configuration-omarchy-main:update-rollout/libexec/alert-agent` routing case.
 
 ## Resolution
 
-_Proposed._ Waiting on owner answers to `intake:q-immich-version-scope` and `intake:q-immich-rollback-policy`, and owner acceptance before creating the implementation plan or deploying to `omarchy-basement`.
+_Accepted (2026-12-07)._ All `human_decides` questions answered by the owner; handed off to `immich-config:plans/08-automated-immich-upgrades.md`.

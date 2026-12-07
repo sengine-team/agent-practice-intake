@@ -12,7 +12,7 @@ last_verified: 2026-12-07
 - **Level:** I1
 - **Last verified:** 2026-12-07
 - **Request type:** Feature request
-- **Request state:** Proposed
+- **Request state:** Accepted
 - **Priority:** Medium - handles major and breaking Immich releases safely without blind upgrades
 - **Requester / source:** Owner, intake interview
 - **Read when:** designing or implementing the agent-driven review workflow for major or breaking Immich releases.
@@ -69,7 +69,7 @@ When a new Immich major version (or a breaking release blocked by the basement g
 ## Open Questions
 
 - `intake:q-immich-major-review-autonomy` (**answered 2026-12-07**): Alternative A — auto-deploy major upgrades after passing agent review + validation (with Frontier escalation if needed), then notify on `omarchy-main`.
-- `intake:q-immich-rollback-policy` (`human_decides`): Shared with `intake:req-immich-auto-upgrade` — auto-rollback when unblocked on step 10/11 failure, or stop for manual rollback?
+- `intake:q-immich-rollback-policy` (**answered 2026-12-07**): Shared with `intake:req-immich-auto-upgrade` — auto-rollback when unblocked on step 10/11 failure, and open `hold:immich-upgrade`.
 
 ## Work graph
 
@@ -85,8 +85,8 @@ When a new Immich major version (or a breaking release blocked by the basement g
 
 ## Handoff Target
 
-Once accepted by the owner, hand off to a wave-2 implementation plan covering `immich-config` review tooling and `agent-quota` / `update-rollout` wiring on `omarchy-main`.
+`immich-config:plans/08-automated-immich-upgrades.md` (Wave 2 section covering `omarchy-main` review runner, `agent-quota` task profile, and Frontier escalation).
 
 ## Resolution
 
-_Proposed._ Waiting on owner answer to `intake:q-immich-major-review-autonomy` and acceptance of `intake:req-immich-auto-upgrade` and `intake:req-immich-major-agent-review`.
+_Accepted (2026-12-07)._ All `human_decides` questions answered by the owner; queued behind Wave 1 (`intake:req-immich-auto-upgrade`).

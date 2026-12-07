@@ -10,9 +10,9 @@ last_verified: 2026-12-07
 - **Kind:** issue
 - **Status:** active
 - **Request type:** Interview
-- **Interview state:** Waiting on owner
+- **Interview state:** Accepted — handed off to implementation plan
 - **Scope:** immich-config, machine-configuration-omarchy-main
-- **Next step:** Owner answers the open human_decides questions and decides whether to accept the Proposed request.
+- **Next step:** Implement Wave 1 (`immich-config:plans/08-automated-immich-upgrades.md`), then Wave 2 (`intake:req-immich-major-agent-review`).
 - **Session:** -
 - **Read when:** reviewing requirements, design choices, or open questions for automated Immich upgrades on `omarchy-basement`.
 - **Search terms:** immich, automated upgrade, omarchy-basement, update-rollout, alerts, rollback
@@ -29,18 +29,20 @@ Automated Immich upgrades on `omarchy-basement` covering pre-upgrade backup and 
 4. "non breaking, yes apply. major versions, have agent (opus/neon/sol tier) reivew the functionality changes and if it affects my integrations, and escalate to frontier if needed, or make changes as needed" — settles `intake:q-immich-version-scope` for non-breaking upgrades and adds [Agent-reviewed major Immich upgrades](../feature-requests/2026-12-07-immich-major-agent-review.md).
 5. "ok thats fine daily." — overrides `intake:q-immich-schedule` to daily at `01:00`.
 6. "i want alternaitve A for majors, if agent has updated everything and it's good, we can upgrade and just notify me on main that you did it" — settles `intake:q-immich-major-review-autonomy` to end-to-end automated major upgrades after passing agent review + validation, with a completion notice on `omarchy-main`.
+7. "yes, recommended" — answers `intake:q-immich-rollback-policy` (auto-rollback when unblocked + open `hold:immich-upgrade`) and accepts both `intake:req-immich-auto-upgrade` and `intake:req-immich-major-agent-review`.
 
 ## Open questions
 
 ### Needs owner decision (`human_decides`)
 
-- `intake:q-immich-rollback-policy`: On a post-start failure in step 10 or a real verification failure in step 11, should the supervisor automatically run `immich-upgrade rollback` plus `--confirm` when unblocked and open `hold:immich-upgrade`, or stop and wait for manual rollback?
+None — all `human_decides` questions are answered.
 
 ### Answered questions
 
 - `intake:q-immich-version-scope` (answered by human, 2026-12-07): Auto-apply non-breaking same-major minor and patch releases (`v3.x.y`) after soak and guardrails; route major versions to Opus/Neon/Sol-tier agent review with Frontier escalation (`intake:req-immich-major-agent-review`).
 - `intake:q-immich-schedule` (overridden and answered by human, 2026-12-07; previously assumed weekly Wednesday 01:00): Run **daily at 01:00** on `omarchy-basement`.
 - `intake:q-immich-major-review-autonomy` (answered by human, 2026-12-07): **Alternative A** — after the Opus/Neon/Sol review agent (escalating to Frontier if needed) updates integrations and all checks pass, ship and run `immich-upgrade` on `omarchy-basement` automatically, then notify on `omarchy-main` that it succeeded and what changed.
+- `intake:q-immich-rollback-policy` (answered by human, 2026-12-07): Automatically run `immich-upgrade rollback` plus `--confirm` when unblocked on step-10 or real step-11 failure, and open `hold:immich-upgrade` so the next timer tick does not loop.
 
 ### Reversible assumptions (`assume_pending_override`)
 
@@ -73,8 +75,11 @@ Automated Immich upgrades on `omarchy-basement` covering pre-upgrade backup and 
   question:
     prompt: When a post-start health or verification check fails (step 10 or non-schema step 11), should automation run rollback --confirm automatically when unblocked and open hold:immich-upgrade, or stop for manual rollback?
     route: human_decides
-    status: open
+    status: answered
     affects: [intake:req-immich-auto-upgrade]
+    answer: Automatically run immich-upgrade rollback and --confirm when unblocked, and open hold:immich-upgrade so Immich stays online overnight without retry loops.
+    answered_by: human
+    evidence: 'Owner chat reply 2026-12-07: "yes, recommended"'
   links:
     originates_from: [intake:obs-immich-auto-upgrade]
 - id: intake:q-immich-major-review-autonomy
