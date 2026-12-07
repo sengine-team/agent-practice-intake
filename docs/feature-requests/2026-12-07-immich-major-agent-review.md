@@ -36,14 +36,15 @@ When a new Immich major version (or a breaking release blocked by the basement g
    - Full release notes and upstream `docker-compose.yml` diff between current and target versions.
    - Local integrations in `/mnt/work/projects/immich-config`: `compose/` (`server.cpu.reference.yml`, `server.guarded.yml`, `storage-layout.yml`, `ml-worker.gpu.yml`), `bin/immich-upgrade` count SQL and API checks, `backup/capture-trash.sh`, `mirror/`, `router/`, and `systemd/`.
 3. If the changes involve non-trivial database migrations, breaking API redesigns, or uncertain integration impact, the review escalates to a Frontier-tier model for a second pass before proposing edits.
-4. The agent creates an `upgrade/immich-<target>` branch with the pin bumps and any required integration updates, runs `bash checks/validate.sh`, writes a concise impact report, and updates the rollout alert with the verdict (`SAFE-NO-CHANGES`, `CHANGES-PREPARED`, or `ESCALATE-OWNER`) and exact next command.
+4. The agent creates an `upgrade/immich-<target>` branch with the pin bumps and any required integration updates, runs `bash checks/validate.sh`, and writes a concise impact report.
+5. If validation passes and neither the agent nor Frontier flags an unresolved owner blocker (such as a destructive manual DB migration), the workflow ships the tested release and runs `immich-upgrade@<target>.service` on `omarchy-basement` automatically, then raises a `notice:immich-upgraded` alert on the rollout store summarizing what upgraded and what changed. If a blocker or upgrade failure occurs, it stops (or rolls back per `intake:q-immich-rollback-policy`) and raises `manual:immich-upgrade` or `failure:immich-upgrade` on `omarchy-main`.
 
 ## Acceptance Criteria
 
 1. `immich:ac-major-review-audit` — Given a simulated major release with a schema column rename or compose DB image change, the review workflow identifies the affected `immich-config` files and writes a structured impact report.
 2. `immich:ac-major-tier-selection` — The review runner selects an Opus/Neon/Sol-tier agent through `agent-quota` and records the chosen model plus any escalation trigger to Frontier.
-3. `immich:ac-major-validated-edits` — Any integration or pin edits produced by the agent live on a branch and pass `bash checks/validate.sh` before reporting ready.
-4. `immich:ac-major-alert-verdict` — The review posts its verdict, report path, and next action to the rollout alert store so it appears on `omarchy-main`.
+3. `immich:ac-major-validated-edits` — Any integration or pin edits produced by the agent pass `bash checks/validate.sh` before shipping to `omarchy-basement`.
+4. `immich:ac-major-deploy-and-notify` — When review and validation are clean, the workflow ships and runs `immich-upgrade` on `omarchy-basement` and posts a completion notice (version, summary of changes, report path) to the rollout alert store so it pops up on `omarchy-main`; when blocked or escalated to the owner, it does not deploy and raises `manual:immich-upgrade`.
 
 ## Non-goals
 
@@ -67,7 +68,8 @@ When a new Immich major version (or a breaking release blocked by the basement g
 
 ## Open Questions
 
-- `intake:q-immich-major-review-autonomy` (`human_decides`): Should the review agent run automatically on `omarchy-main` and stop at a tested branch plus alert before deploying to `omarchy-basement`, auto-deploy live after passing tests, or launch only when the owner clicks the alert?
+- `intake:q-immich-major-review-autonomy` (**answered 2026-12-07**): Alternative A — auto-deploy major upgrades after passing agent review + validation (with Frontier escalation if needed), then notify on `omarchy-main`.
+- `intake:q-immich-rollback-policy` (`human_decides`): Shared with `intake:req-immich-auto-upgrade` — auto-rollback when unblocked on step 10/11 failure, or stop for manual rollback?
 
 ## Work graph
 

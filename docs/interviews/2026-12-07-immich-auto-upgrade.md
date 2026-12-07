@@ -27,21 +27,23 @@ Automated Immich upgrades on `omarchy-basement` covering pre-upgrade backup and 
 2. "handling pre-upgrade backup/safety checks, breaking-change / release-note / major-version guardrails, image pull & pin update, health check + rollback on failure" — same request; reuses existing `/mnt/work/projects/immich-config/bin/immich-upgrade` for backup, restore test, `chattr +C` copy, offsite restic check, and post-upgrade verification.
 3. "surfacing failures/manual-review alerts through the existing rollout alert store on basement so they pop up on omarchy-main" — same request; posts to `http://100.91.221.97:8475/alerts` on `omarchy-basement` so `update-rollout-notify.service` surfaces alerts on `omarchy-main`.
 4. "non breaking, yes apply. major versions, have agent (opus/neon/sol tier) reivew the functionality changes and if it affects my integrations, and escalate to frontier if needed, or make changes as needed" — settles `intake:q-immich-version-scope` for non-breaking upgrades and adds [Agent-reviewed major Immich upgrades](../feature-requests/2026-12-07-immich-major-agent-review.md).
+5. "ok thats fine daily." — overrides `intake:q-immich-schedule` to daily at `01:00`.
+6. "i want alternaitve A for majors, if agent has updated everything and it's good, we can upgrade and just notify me on main that you did it" — settles `intake:q-immich-major-review-autonomy` to end-to-end automated major upgrades after passing agent review + validation, with a completion notice on `omarchy-main`.
 
 ## Open questions
 
 ### Needs owner decision (`human_decides`)
 
 - `intake:q-immich-rollback-policy`: On a post-start failure in step 10 or a real verification failure in step 11, should the supervisor automatically run `immich-upgrade rollback` plus `--confirm` when unblocked and open `hold:immich-upgrade`, or stop and wait for manual rollback?
-- `intake:q-immich-major-review-autonomy`: For a major or breaking Immich release, should the Opus/Neon/Sol review agent run automatically on `omarchy-main` (headless via `agent-quota`), prepare a tested branch with any needed integration edits and alert you to approve before deploying to `omarchy-basement`, or also auto-deploy live, or launch only when you click the desktop alert?
 
 ### Answered questions
 
 - `intake:q-immich-version-scope` (answered by human, 2026-12-07): Auto-apply non-breaking same-major minor and patch releases (`v3.x.y`) after soak and guardrails; route major versions to Opus/Neon/Sol-tier agent review with Frontier escalation (`intake:req-immich-major-agent-review`).
+- `intake:q-immich-schedule` (overridden and answered by human, 2026-12-07; previously assumed weekly Wednesday 01:00): Run **daily at 01:00** on `omarchy-basement`.
+- `intake:q-immich-major-review-autonomy` (answered by human, 2026-12-07): **Alternative A** — after the Opus/Neon/Sol review agent (escalating to Frontier if needed) updates integrations and all checks pass, ship and run `immich-upgrade` on `omarchy-basement` automatically, then notify on `omarchy-main` that it succeeded and what changed.
 
 ### Reversible assumptions (`assume_pending_override`)
 
-- `intake:q-immich-schedule`: Run weekly on Wednesday at 01:00 so it stays clear of the 02:00 Immich dump, 03:30–03:45 photo backup timers, 04:30 `update-rollout` reboot window, and Sunday 04:30 restic maintenance.
 - `intake:q-immich-pin-drift-notice`: Stage releases locally from `/opt/immich-config` on `omarchy-basement` and raise a `notice:immich-upgraded` alert on success reminding the owner to sync git pins in `immich-config` and the optional Legion CUDA worker image.
 - `intake:q-immich-cleanup-policy`: Keep `immich-upgrade cleanup` manual by default, and add an `immich-upgrade` routing case to `update-rollout/libexec/alert-agent` in `machine-configuration-omarchy-main`.
 
@@ -80,8 +82,11 @@ Automated Immich upgrades on `omarchy-basement` covering pre-upgrade backup and 
   question:
     prompt: Should the major-version review agent run automatically on omarchy-main and stop at a tested branch plus alert before live basement deploy, auto-deploy live, or launch only when the owner clicks the alert?
     route: human_decides
-    status: open
+    status: answered
     affects: [intake:req-immich-major-agent-review]
+    answer: Alternative A — run automatically on omarchy-main; once the agent updates integrations and checks pass (with Frontier escalation if needed), ship and upgrade on omarchy-basement automatically and notify on omarchy-main.
+    answered_by: human
+    evidence: 'Owner chat reply 2026-12-07: "i want alternaitve A for majors, if agent has updated everything and it''s good, we can upgrade and just notify me on main that you did it"'
   links:
     originates_from: [intake:obs-immich-major-agent-review]
 - id: intake:q-immich-schedule
@@ -89,10 +94,13 @@ Automated Immich upgrades on `omarchy-basement` covering pre-upgrade backup and 
   question:
     prompt: When should the automated Immich upgrade timer run on omarchy-basement?
     route: assume_pending_override
-    status: open
+    status: answered
     affects: [intake:req-immich-auto-upgrade]
     assumption: Weekly on Wednesday at 01:00 local time, clear of the 02:00 dump, 03:30 photo backups, 04:30 update-rollout window, and Sunday maintenance.
     escalate_when: Owner prefers a daily check or a different maintenance window.
+    answer: Daily at 01:00 local time on omarchy-basement (keeping the 72-hour release soak).
+    answered_by: human
+    evidence: 'Owner chat reply 2026-12-07: "ok thats fine daily."'
   links:
     originates_from: [intake:obs-immich-auto-upgrade]
 - id: intake:q-immich-pin-drift-notice
@@ -127,3 +135,4 @@ None yet.
 
 - 2026-12-07 — Captured owner request to automate Immich upgrades on `omarchy-basement` with backup/safety checks, breaking-change guardrails, rollback, and `update-rollout` alert integration. Inspected `immich-config` (`bin/immich-upgrade`, `compose/server.guarded.yml`, `plans/07-scripted-immich-upgrade.md`) and `machine-configuration-omarchy-main/update-rollout` (`rollout_store.py`, `notifier.py`, `alert-agent`). Filed Proposed request `intake:req-immich-auto-upgrade` with two `human_decides` questions and three `assume_pending_override` assumptions.
 - 2026-12-07 — Owner answered `intake:q-immich-version-scope`: apply non-breaking releases automatically, and route major versions to Opus/Neon/Sol-tier agent review to check integration impact, escalate to Frontier if needed, or make changes as needed. Groomed backlog: updated `intake:req-immich-auto-upgrade` for non-breaking auto-apply, filed separate Proposed request `intake:req-immich-major-agent-review`, and opened `intake:q-immich-major-review-autonomy`.
+- 2026-12-07 — Owner overrode `intake:q-immich-schedule` from weekly Wednesday 01:00 to daily 01:00, and answered `intake:q-immich-major-review-autonomy` with Alternative A (auto-deploy major upgrades after passing agent review + validation, then notify on `omarchy-main`). `intake:q-immich-rollback-policy` remains open.
