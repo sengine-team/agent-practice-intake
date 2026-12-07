@@ -74,7 +74,7 @@ Add a root-owned supervisor script (`bin/immich-auto-upgrade`) and systemd timer
 
 ## Open Questions
 
-- `intake:q-immich-version-scope` (`human_decides`): Same-major minor+patch (`v3.x.y`) with 72h soak, or patch-only (`v3.3.x`)?
+- `intake:q-immich-version-scope` (**answered 2026-12-07**): Auto-apply non-breaking same-major minor and patch releases (`v3.x.y`) after soak and guardrails; major versions route to [Agent-reviewed major Immich upgrades](2026-12-07-immich-major-agent-review.md).
 - `intake:q-immich-rollback-policy` (`human_decides`): Auto-rollback (`rollback` + `--confirm`) when unblocked on step 10/11 failure, or stop and wait for manual rollback?
 - `intake:q-immich-schedule` (`assume_pending_override`): Weekly Wednesday 01:00.
 - `intake:q-immich-pin-drift-notice` (`assume_pending_override`): Raise `notice:immich-upgraded` on success.

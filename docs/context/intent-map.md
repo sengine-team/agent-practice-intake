@@ -9,5 +9,6 @@ last_verified: 2026-12-07
 - [Proposed review workflow](../feature-requests/2026-12-05-review-intake.md)
 - [Automated Immich upgrades interview](../interviews/2026-12-07-immich-auto-upgrade.md)
 - [Automated Immich upgrades request](../feature-requests/2026-12-07-immich-auto-upgrade.md)
+- [Agent-reviewed major Immich upgrades request](../feature-requests/2026-12-07-immich-major-agent-review.md)
 - [Intake, specs, and delivery](../process/intake-to-delivery.md)
 - [Intake diagrams](../diagrams/README.md)
