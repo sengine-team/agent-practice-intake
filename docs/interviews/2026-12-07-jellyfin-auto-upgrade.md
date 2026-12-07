@@ -10,9 +10,9 @@ last_verified: 2026-12-07
 - **Kind:** issue
 - **Status:** active
 - **Request type:** Interview
-- **Interview state:** Proposed — awaiting owner decisions on Jellyfin-specific choices
+- **Interview state:** Accepted — handed off to implementation plan
 - **Scope:** jellyfin-config, machine-configuration-omarchy-basement, machine-configuration-omarchy-main
-- **Next step:** Owner reviews the intake readback and settles `intake:q-jellyfin-ignorepkg-scope`, `intake:q-jellyfin-rollback-policy`, and `intake:q-jellyfin-major-review-autonomy`, then accepts `intake:req-jellyfin-auto-upgrade` and `intake:req-jellyfin-major-agent-review` for planning.
+- **Next step:** Implement Wave 1 (`jellyfin-config:docs/plans/automated-jellyfin-upgrades.md`), then Wave 2 (`intake:req-jellyfin-major-agent-review`).
 - **Session:** -
 - **Read when:** reviewing requirements, design choices, or open questions for automated Jellyfin upgrades on `omarchy-basement`.
 - **Search terms:** jellyfin, automated upgrade, omarchy-basement, pacman, IgnorePkg, update-rollout, alerts, rollback
@@ -32,9 +32,13 @@ Structured, safe automated Jellyfin upgrades on `omarchy-basement` modeled on th
 
 ### Needs owner decision (`human_decides`)
 
-- `intake:q-jellyfin-ignorepkg-scope`: Today `update-rollout` (`pacman -Syu` at `04:30`) upgrades `jellyfin-server`, `jellyfin-web`, and `jellyfin-ffmpeg` directly with no Jellyfin-specific guardrails (it upgraded `12.2-1` to `12.4-1` on 2026-12-07 at `05:50`). Should `/etc/pacman.conf` on `omarchy-basement` set `IgnorePkg = jellyfin-server jellyfin-web` (leaving `jellyfin-ffmpeg` to upgrade with Arch's system VAAPI/ffmpeg libraries) or also include `jellyfin-ffmpeg` in `IgnorePkg`?
-- `intake:q-jellyfin-rollback-policy`: On post-start health or verification failure, should `jellyfin-auto-upgrade` automatically downgrade `jellyfin-server` and `jellyfin-web` from preserved `.pkg.tar.zst` packages AND restore `/var/lib/jellyfin` + `/etc/jellyfin` from the pre-upgrade verified archive (saving the failed state for diagnosis and opening `hold:jellyfin-upgrade` + `failure:jellyfin-upgrade`), or stop for manual restore? Note: on 2026-10-16 the owner declined a live DB replacement *rehearsal*, so automatic live DB+package rollback on an actual failed upgrade needs explicit confirmation.
-- `intake:q-jellyfin-major-review-autonomy`: For Wave 2 major or breaking Jellyfin releases reviewed by the Opus/Neon/Sol-tier agent on `omarchy-main` (with Frontier escalation if needed), should it automatically trigger the guarded basement upgrade when checks pass and post `notice:jellyfin-upgraded` on `omarchy-main` (matching Immich Alternative A), or stop at a tested branch + impact report and wait for owner confirmation?
+None — all `human_decides` questions are answered.
+
+### Answered questions
+
+- `intake:q-jellyfin-ignorepkg-scope` (answered by human, 2026-12-07): Ignore `jellyfin-server` and `jellyfin-web` only in `/etc/pacman.conf` on `omarchy-basement`, letting `jellyfin-ffmpeg` stay in lockstep with Arch VAAPI/system libraries unless a `jellyfin-server` dependency bumps.
+- `intake:q-jellyfin-rollback-policy` (answered by human, 2026-12-07): Automatically downgrade the Jellyfin packages from the protected `.pkg.tar.zst` cache and restore `/var/lib/jellyfin` and `/etc/jellyfin` from the pre-upgrade archive on post-start failure, preserving the failed state for diagnosis and opening `hold:jellyfin-upgrade` plus `failure:jellyfin-upgrade`.
+- `intake:q-jellyfin-major-review-autonomy` (answered by human, 2026-12-07): **Alternative A** — automatically deploy to `omarchy-basement` once Wave 2 agent review (with Frontier escalation if needed) returns `VERDICT: READY` and `make check` passes, then post `notice:jellyfin-upgraded` on `omarchy-main`.
 
 ### Reversible assumptions (`assume_pending_override`)
 
@@ -56,8 +60,11 @@ Structured, safe automated Jellyfin upgrades on `omarchy-basement` modeled on th
   question:
     prompt: Should /etc/pacman.conf on omarchy-basement add IgnorePkg for jellyfin-server and jellyfin-web only, or also include jellyfin-ffmpeg?
     route: human_decides
-    status: open
+    status: answered
     affects: [intake:req-jellyfin-auto-upgrade]
+    answer: Ignore jellyfin-server and jellyfin-web only, letting jellyfin-ffmpeg stay in lockstep with Arch VAAPI/system libraries unless a server dep bumps.
+    answered_by: human
+    evidence: 'Owner multiple-choice selection 2026-12-07: "(Recommended) Ignore jellyfin-server and jellyfin-web only — lets jellyfin-ffmpeg stay in lockstep with Arch VAAPI/system libraries unless a server dep bumps"'
   links:
     originates_from: [intake:obs-jellyfin-auto-upgrade]
 - id: intake:q-jellyfin-rollback-policy
@@ -65,8 +72,11 @@ Structured, safe automated Jellyfin upgrades on `omarchy-basement` modeled on th
   question:
     prompt: On post-start health or verification failure, should jellyfin-auto-upgrade automatically downgrade the Jellyfin packages and restore /var/lib/jellyfin and /etc/jellyfin from the pre-upgrade archive (saving failed state and opening hold:jellyfin-upgrade), or stop for manual restore?
     route: human_decides
-    status: open
+    status: answered
     affects: [intake:req-jellyfin-auto-upgrade]
+    answer: Auto-rollback packages plus /var/lib/jellyfin and /etc/jellyfin from the pre-upgrade archive, preserve failed state for diagnosis, and open hold:jellyfin-upgrade and failure:jellyfin-upgrade.
+    answered_by: human
+    evidence: 'Owner multiple-choice selection 2026-12-07: "(Recommended) Auto-rollback packages + /var/lib/jellyfin & /etc/jellyfin from the pre-upgrade archive, preserve failed state for diagnosis, and open hold:jellyfin-upgrade + failure:jellyfin-upgrade"'
   links:
     originates_from: [intake:obs-jellyfin-auto-upgrade]
 - id: intake:q-jellyfin-major-review-autonomy
@@ -74,8 +84,11 @@ Structured, safe automated Jellyfin upgrades on `omarchy-basement` modeled on th
   question:
     prompt: When Wave 2 agent review (Opus/Neon/Sol tier, escalating to Frontier if needed) passes all checks for a major or breaking Jellyfin release, should it auto-deploy on omarchy-basement and notify on omarchy-main (Immich Alternative A) or stop for owner approval first?
     route: human_decides
-    status: open
+    status: answered
     affects: [intake:req-jellyfin-major-agent-review]
+    answer: Alternative A — auto-deploy to omarchy-basement once checks pass and post notice:jellyfin-upgraded on omarchy-main.
+    answered_by: human
+    evidence: 'Owner multiple-choice selection 2026-12-07: "(Recommended) Alternative A — auto-deploy to omarchy-basement once checks pass and post notice:jellyfin-upgraded on omarchy-main (matches Immich)"'
   links:
     originates_from: [intake:obs-jellyfin-major-agent-review]
 - id: intake:q-jellyfin-schedule
@@ -120,3 +133,4 @@ Structured, safe automated Jellyfin upgrades on `omarchy-basement` modeled on th
 ## Log
 
 - 2026-12-07 — Captured owner request for a structured, safe automated Jellyfin upgrade workflow on `omarchy-basement` modeled on `immich-config`'s Wave 1 (`bin/immich-auto-upgrade`) and Wave 2 (`tools/upgrade/major-review`). Inspected `jellyfin-config`, `machine-configuration-omarchy-main/update-rollout`, and live read-only state on `omarchy-basement` (`jellyfin-server 12.4-1`, `jellyfin-web 12.4-1`, `jellyfin-ffmpeg 1:8.1.3p2-3`, no `IgnorePkg` configured, upgraded 2026-12-07 05:50 during `update-rollout`). Filed Proposed requests `intake:req-jellyfin-auto-upgrade` and `intake:req-jellyfin-major-agent-review` with three `human_decides` questions and three `assume_pending_override` assumptions.
+- 2026-12-07 — Owner answered all three `human_decides` questions via multiple choice (`IgnorePkg` for `jellyfin-server jellyfin-web` only; auto-rollback packages + state archive + `hold:jellyfin-upgrade`; Alternative A auto-deploy for Wave 2) and accepted both `intake:req-jellyfin-auto-upgrade` and `intake:req-jellyfin-major-agent-review` for planning in `jellyfin-config:docs/plans/automated-jellyfin-upgrades.md`.

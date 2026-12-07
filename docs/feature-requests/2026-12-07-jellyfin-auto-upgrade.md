@@ -12,7 +12,7 @@ last_verified: 2026-12-07
 - **Level:** I1
 - **Last verified:** 2026-12-07
 - **Request type:** Feature request
-- **Request state:** Proposed
+- **Request state:** Accepted
 - **Priority:** Medium - protects Jellyfin state and playback from unguarded OS package upgrades
 - **Requester / source:** Owner, intake interview
 - **Read when:** evaluating, triaging, designing, or implementing automated Jellyfin upgrades on `omarchy-basement`.
@@ -92,8 +92,8 @@ Add a root-owned upgrade engine and daily supervisor (`bin/jellyfin-upgrade`, `b
 
 ## Open Questions
 
-- `intake:q-jellyfin-ignorepkg-scope` (`human_decides`): Ignore `jellyfin-server jellyfin-web` only, or also `jellyfin-ffmpeg`?
-- `intake:q-jellyfin-rollback-policy` (`human_decides`): Confirm automatic package downgrade + `/var/lib/jellyfin` & `/etc/jellyfin` restore + `hold:jellyfin-upgrade` on post-start failure.
+- `intake:q-jellyfin-ignorepkg-scope` (**answered 2026-12-07**): Ignore `jellyfin-server` and `jellyfin-web` only in `/etc/pacman.conf` on `omarchy-basement`, letting `jellyfin-ffmpeg` stay in lockstep with Arch VAAPI/system libraries unless a server dep bumps.
+- `intake:q-jellyfin-rollback-policy` (**answered 2026-12-07**): Auto-rollback packages + `/var/lib/jellyfin` & `/etc/jellyfin` from the pre-upgrade archive, preserve failed state for diagnosis, and open `hold:jellyfin-upgrade` + `failure:jellyfin-upgrade`.
 - `intake:q-jellyfin-schedule` (`assume_pending_override`): Daily at `02:30` local time with 72-hour upstream soak and 20-hour mirror pin for `pkgrel` rebuilds.
 - `intake:q-jellyfin-alert-agent` (`assume_pending_override`): Post `notice:jellyfin-upgraded` on success and add `jellyfin-upgrade` case to `alert-agent`.
 - `intake:q-jellyfin-plugin-audit` (`assume_pending_override`): Verify `EnableLegacyAuthorization=false`, server ID, and media permissions without auto-updating plugins.
@@ -109,8 +109,8 @@ Add a root-owned upgrade engine and daily supervisor (`bin/jellyfin-upgrade`, `b
 
 ## Handoff Target
 
-Once accepted: implementation plan in `jellyfin-config` (e.g. `docs/plans/automated-jellyfin-upgrades.md` with Sprawl complexity budgets and build verification handoff), plus `IgnorePkg` entry in `machine-configuration-omarchy-basement` and `alert-agent` routing case in `machine-configuration-omarchy-main`.
+`jellyfin-config:docs/plans/automated-jellyfin-upgrades.md` (Wave 1 implementation plan with complexity budgets and build verification handoff), plus `IgnorePkg` entry in `machine-configuration-omarchy-basement` and `alert-agent` routing case in `machine-configuration-omarchy-main:update-rollout/libexec/alert-agent`.
 
 ## Resolution
 
-_Proposed._ When accepted, set `Request state` to `Accepted` and link the implementation plan in `Handoff Target`.
+_Accepted (2026-12-07)._ All `human_decides` questions answered by the owner; handed off to `jellyfin-config:docs/plans/automated-jellyfin-upgrades.md`.

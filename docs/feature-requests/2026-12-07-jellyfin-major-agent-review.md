@@ -12,7 +12,7 @@ last_verified: 2026-12-07
 - **Level:** I1
 - **Last verified:** 2026-12-07
 - **Request type:** Feature request
-- **Request state:** Proposed
+- **Request state:** Accepted
 - **Priority:** Medium - handles major and breaking Jellyfin releases safely without blind upgrades
 - **Requester / source:** Owner, intake interview
 - **Read when:** designing or implementing the agent-driven review workflow for major or breaking Jellyfin releases.
@@ -76,7 +76,7 @@ Add a user-session review runner (`tools/upgrade/major-review`) and systemd user
 
 ## Open Questions
 
-- `intake:q-jellyfin-major-review-autonomy` (`human_decides`): Confirm whether clean Wave 2 reviews auto-deploy to `omarchy-basement` and post `notice:jellyfin-upgraded` (matching Immich Alternative A) or stop for owner confirmation first.
+- `intake:q-jellyfin-major-review-autonomy` (**answered 2026-12-07**): Alternative A — auto-deploy to `omarchy-basement` once checks pass and post `notice:jellyfin-upgraded` on `omarchy-main`.
 - `intake:q-jellyfin-plugin-audit` (`assume_pending_override`): Audit installed plugins (such as Intro Skipper) in Wave 2 without automating plugin updates.
 
 ## Work graph
@@ -93,8 +93,8 @@ Add a user-session review runner (`tools/upgrade/major-review`) and systemd user
 
 ## Handoff Target
 
-Once accepted: Wave 2 section of the implementation plan in `jellyfin-config` (covering `tools/upgrade/major-review`, `agent-quota` task profile, Frontier escalation, and user systemd timer on `omarchy-main`).
+`jellyfin-config:docs/plans/automated-jellyfin-upgrades.md` (Wave 2 section covering `tools/upgrade/major-review`, `agent-quota` task profile, Frontier escalation, and user systemd timer on `omarchy-main`).
 
 ## Resolution
 
-_Proposed._ When accepted, set `Request state` to `Accepted` and link the implementation plan in `Handoff Target`.
+_Accepted (2026-12-07)._ All `human_decides` questions answered by the owner; queued behind Wave 1 (`intake:req-jellyfin-auto-upgrade`) in `jellyfin-config:docs/plans/automated-jellyfin-upgrades.md`.
