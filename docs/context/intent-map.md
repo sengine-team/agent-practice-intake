@@ -15,5 +15,8 @@ last_verified: 2026-12-07
 - [Agent-reviewed major Jellyfin upgrades request](../feature-requests/2026-12-07-jellyfin-major-agent-review.md)
 - [Pdomain toolkit interview](../interviews/2026-12-07-pdomain-toolkit.md)
 - [Pdomain OCR toolkit request](../feature-requests/2026-12-07-pdomain-ocr-toolkit.md)
+- [Lock screen and boot unlock interview](../interviews/2026-12-08-lock-screen-and-boot-unlock.md)
+- [Lock screen FIDO2 unlock request](../feature-requests/2026-12-08-lock-screen-fido2-unlock.md)
+- [Boot LUKS USB + FIDO2 unlock request](../feature-requests/2026-12-08-boot-luks-usb-fido2-unlock.md)
 - [Intake, specs, and delivery](../process/intake-to-delivery.md)
 - [Intake diagrams](../diagrams/README.md)
