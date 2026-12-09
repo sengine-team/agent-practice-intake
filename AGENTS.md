@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-12-06
+last_verified: 2026-12-09
 ---
 
 # AGENTS.md — agent context bootstrap
@@ -10,4 +10,4 @@ last_verified: 2026-12-06
 
 Read [AGENT-PRACTICE-DOCS.md](AGENT-PRACTICE-DOCS.md) before agent-practice-docs work; its rules are authoritative for retrieval, lifecycle, context, and write safety.
 
-Run `just check` before committing. It checks that the two plugin manifests agree, that the bundled request template matches `docs/feature-requests/TEMPLATE.md`, that work-graph YAML parses and matches its schema with no duplicate IDs or self-links, the Python script's lint and types, the docs graph and Sprawl growth.
+Run `just check` before committing. It checks that the three plugin manifests agree, that the bundled request template matches `docs/feature-requests/TEMPLATE.md`, that work-graph YAML parses and matches its schema with no duplicate IDs or self-links, the Python script's lint and types, the docs graph and Sprawl growth.

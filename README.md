@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-12-07
+last_verified: 2026-12-09
 ---
 # Agent Practice Intake
 
@@ -18,7 +18,7 @@ Install the plugin from a local checkout for your host:
 ## Workflow & references
 
 - [Interview workflow](plugin/skills/collect-requirements/SKILL.md) · [Current interview and proposed request](docs/context/intent-map.md)
-- [Backlog grooming](plugin/skills/groom-backlog/SKILL.md) · [Run an intake backlog with Agent Practice Runs](plugin/skills/run-intake-backlog/SKILL.md)
+- [Backlog grooming](plugin/skills/groom-backlog/SKILL.md) · [Run an intake backlog with Agent Practice Ops](plugin/skills/run-intake-backlog/SKILL.md)
 - [Feature request format](docs/feature-requests/README.md) · [Work graph fields and example](plugin/skills/collect-requirements/references/work-graph.md)
 - [From owner feedback to delivered work](docs/process/intake-to-delivery.md)
 
