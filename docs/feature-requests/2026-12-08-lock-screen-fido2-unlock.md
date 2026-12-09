@@ -13,7 +13,7 @@ last_verified: 2026-12-08
 - **Level:** I1
 - **Last verified:** 2026-12-08
 - **Request type:** Feature request
-- **Request state:** Proposed
+- **Request state:** Accepted (2026-12-09)
 - **Priority:** High — first delivery track before Boot Unlock (LUKS)
 - **Requester / source:** Owner, intake interview
 - **Read when:** designing, planning, implementing, or verifying the `ntw.lock` shell plugin and `/etc/pam.d/omarchy-lock-fido2` PAM service.
@@ -85,7 +85,7 @@ Replace Omarchy 4.6's built-in `omarchy.lock` plugin with `ntw.lock` (following 
 ```yaml
 - id: intake:req-lock-screen-fido2-unlock
   kind: feature_request
-  state: proposed
+  state: accepted
   links:
     originates_from:
       - intake:obs-lock-screen-first
