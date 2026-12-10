@@ -72,11 +72,11 @@ Add a predictable, multi-key LUKS boot unlock flow for `omarchy-main`, `omarchy-
 
 ```yaml
 - id: intake:req-boot-luks-usb-fido2-unlock
-  kind: feature_request
-  state: proposed
+  kind: request
   links:
     originates_from:
       - intake:obs-boot-and-lock-intake
-    depends_on:
-      - intake:req-lock-screen-fido2-unlock
+    blocked_by:
+      - target: intake:req-lock-screen-fido2-unlock
+        release_check: Lock Screen v1 has been delivered and meets its acceptance criteria.
 ```

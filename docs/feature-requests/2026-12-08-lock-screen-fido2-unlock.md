@@ -84,8 +84,7 @@ Replace Omarchy 4.6's built-in `omarchy.lock` plugin with `ntw.lock` (following 
 
 ```yaml
 - id: intake:req-lock-screen-fido2-unlock
-  kind: feature_request
-  state: accepted
+  kind: request
   links:
     originates_from:
       - intake:obs-lock-screen-first

@@ -13,7 +13,7 @@ last_verified: 2026-12-08
 - **Request type:** Interview
 - **Interview state:** Completed — Lock Screen v1 (`intake:req-lock-screen-fido2-unlock`) and Boot Unlock v1 (`intake:req-boot-luks-usb-fido2-unlock`) filed as Proposed requests
 - **Scope:** `omarchy-auth-prompts`, `auth-cards`, and `machine-configuration-*` (cross-repo; parent requests live here)
-- **Next step:** Owner reviews and accepts `intake:req-lock-screen-fido2-unlock` to begin Lock Screen v1 design/implementation (`ntw.lock` + `/etc/pam.d/omarchy-lock-fido2`), followed by `intake:req-boot-luks-usb-fido2-unlock` in Wave 2.
+- **Next step:** Design [Lock Screen v1](../feature-requests/2026-12-08-lock-screen-fido2-unlock.md), accepted on 2026-12-09. [Boot Unlock v1](../feature-requests/2026-12-08-boot-luks-usb-fido2-unlock.md) remains proposed for Wave 2.
 - **Session:** Antigravity session in `/mnt/work/projects/omarchy-auth-prompts` (2026-12-08)
 - **Read when:** scoping, prioritizing, or grooming lock-screen FIDO2 unlock or LUKS boot unlock work across the auth and machine-configuration repos.
 - **Search terms:** lock screen, ntw.lock, omarchy.lock, boot unlock, LUKS, FIDO2, YubiKey, PIN policy, auth-cards, PamContext
@@ -79,7 +79,9 @@ Existing drafts referenced:
     route: human_decides
     status: answered
     answer: All three desktops (main, Legion, Asus), piloting live on one laptop first before main.
-    affects: []
+    affects: [intake:req-lock-screen-fido2-unlock]
+    answered_by: human
+    evidence: Owner confirmed the scope and laptop pilot in Wants item 4 and the interview log.
   links:
     originates_from: [intake:obs-lock-screen-first]
 - id: intake:q-lock-v1-pin-policy
@@ -89,7 +91,9 @@ Existing drafts referenced:
     route: human_decides
     status: answered
     answer: Switchable touch-only vs PIN+touch (like auth-prompts-apply --pin); defer 'PIN once per boot' to Boot Unlock v2.
-    affects: []
+    affects: [intake:req-lock-screen-fido2-unlock]
+    answered_by: human
+    evidence: Owner confirmed switchable touch and PIN modes in Wants item 5 and the interview log.
   links:
     originates_from: [intake:obs-lock-screen-first]
 - id: intake:q-lock-v1-shortcuts-default
@@ -99,7 +103,9 @@ Existing drafts referenced:
     route: human_decides
     status: answered
     answer: Security key default (configurable to password-first); switch with Tab/arrows or Ctrl+K / Ctrl+P (Super stays unbound).
-    affects: []
+    affects: [intake:req-lock-screen-fido2-unlock]
+    answered_by: human
+    evidence: Owner confirmed the default and shortcuts in Wants item 6 and the interview log.
   links:
     originates_from: [intake:obs-lock-screen-first]
 - id: intake:q-lock-v1-fingerprint
@@ -109,7 +115,9 @@ Existing drafts referenced:
     route: human_decides
     status: answered
     answer: Yes ("can we work in fingerprint too") — preserve parallel fingerprint alongside password and security key.
-    affects: []
+    affects: [intake:req-lock-screen-fido2-unlock]
+    answered_by: human
+    evidence: Owner requested fingerprint support in Wants item 7 and confirmed it in the interview log.
   links:
     originates_from: [intake:obs-lock-fingerprint]
 - id: intake:q-lock-v1-no-key-behavior
@@ -117,8 +125,11 @@ Existing drafts referenced:
   question:
     prompt: When 0 FIDO keys are plugged in on a fresh lock, should ntw.lock auto-focus Password immediately?
     route: human_decides
-    status: open
-    affects: []
+    status: answered
+    affects: [intake:req-lock-screen-fido2-unlock]
+    answer: Focus Password immediately and preserve any typed password if a key is plugged in later.
+    answered_by: human
+    evidence: The interview records the owner's 2026-12-08 answer under Open questions and in the log.
   links:
     originates_from: [intake:obs-lock-screen-first]
 - id: intake:q-boot-intake-timing
@@ -126,8 +137,11 @@ Existing drafts referenced:
   question:
     prompt: Capture Boot Unlock (LUKS) intake requirements now or file Lock Screen v1 first?
     route: human_decides
-    status: open
-    affects: []
+    status: answered
+    affects: [intake:req-lock-screen-fido2-unlock, intake:req-boot-luks-usb-fido2-unlock]
+    answer: File Lock Screen v1 first, then capture Boot Unlock requirements.
+    answered_by: human
+    evidence: The interview records the owner's 2026-12-08 answer under Open questions and in the log.
   links:
     originates_from: [intake:obs-boot-and-lock-intake]
 ```
