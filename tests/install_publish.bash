@@ -121,9 +121,11 @@ assert_eq "$after" "$before" 'dry-run changed Claude state'
 new_case locale-hash
 run_locale "$case_dir" C --host claude
 assert_status "$(cat "$case_dir/status")" 0 'install under LC_ALL=C'
+grep -F -x -q 'LC_ALL=C' "$case_dir/out" || fail 'C install did not report LC_ALL=C'
 c_version=$(version_dirs "$case_dir")
 run_locale "$case_dir" en_US.utf8 --host claude
 assert_status "$(cat "$case_dir/status")" 0 'install under en_US.utf8'
+grep -F -x -q 'LC_ALL=en_US.utf8' "$case_dir/out" || fail 'utf8 install did not report LC_ALL=en_US.utf8'
 assert_eq "$(version_dirs "$case_dir")" "$c_version" 'locale changed the version id'
 
 new_case unstaged-skill
