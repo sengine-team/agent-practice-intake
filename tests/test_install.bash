@@ -703,6 +703,19 @@ assert_status "$status" 1 'posix lock open failure'
 grep -F -q 'cannot open the staging lock' "$case_dir/out" || fail 'posix mode exited before the lock error'
 [[ ! -e $(stage_of "$case_dir") ]] || fail 'posix lock failure created the stage directory'
 
+new_case posixly-correct
+mkdir -p -- "$case_dir/data/agent-practices/agent-practice-intake.lock"
+set +e
+HOME="$case_dir/home" XDG_DATA_HOME="$case_dir/data" PATH="$case_dir/stubs:$tools" \
+	POSIXLY_CORRECT=y /usr/bin/timeout 5 "$tools/bash" "$root/install.sh" --host claude \
+	>"$case_dir/out" 2>&1
+status=$?
+set -e
+printf '%s\n' "$status" >"$case_dir/status"
+[[ $status -ne 124 ]] || fail 'POSIXLY_CORRECT re-exec did not finish'
+assert_status "$status" 1 'POSIXLY_CORRECT lock open failure'
+grep -F -q 'cannot open the staging lock' "$case_dir/out" || fail 'POSIXLY_CORRECT exited before the lock error'
+
 new_case positional
 run_sh "$case_dir" bash claude
 assert_status "$(cat "$case_dir/status")" 0 'positional claude'

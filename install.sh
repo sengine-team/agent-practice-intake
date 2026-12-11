@@ -7,13 +7,15 @@
 # set is the first command so the Bash header check sees strict options before
 # any other command. Dash accepts that line, then re-execs bash. Bash started
 # as sh is already in POSIX mode, and a failed redirection there exits before
-# || can report it, so that process re-execs bash on the next line.
+# || can report it, so that process re-execs bash on the next line. Unset
+# POSIXLY_CORRECT first, or the new bash is forced back into POSIX mode.
 # shellcheck shell=bash
 set -euo pipefail
 if [ -z "${BASH_VERSION-}" ]; then
 	exec bash "$0" "$@"
 fi
 if shopt -qo posix; then
+	unset -v POSIXLY_CORRECT
 	exec bash "$0" "$@"
 fi
 shopt -s inherit_errexit
