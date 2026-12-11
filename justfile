@@ -9,7 +9,7 @@ default:
     @just --list --unsorted
 
 # Run every repository check.
-check: check-plugin check-work-graphs lint docs agent-practice-sprawl test-install
+check: check-plugin check-work-graphs test-work-graphs lint docs agent-practice-sprawl test-install
 
 # Full CI gate.
 ci: check
@@ -34,6 +34,10 @@ check-plugin:
 # Check work-graph YAML: schema, duplicate IDs and self-links. Links between nodes are not resolved.
 check-work-graphs:
     {{ py }} python scripts/check_work_graphs.py
+
+# Check work-graph diagnostics through the script and module entry points.
+test-work-graphs:
+    {{ py }} bash tests/test_work_graphs.bash
 
 # Lint, format-check and type-check the Python scripts.
 lint:

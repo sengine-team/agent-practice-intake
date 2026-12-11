@@ -31,7 +31,7 @@ From the checkout, run `./install.sh` or `just install`. Add `--host`, `--dry-ru
 
 1. Run `./install.sh --help`. Expect exit 0, help text that names `--host`, and no stage directory.
 2. Run `./install.sh --host none`. Expect exit 0, a skipped message, and no stage directory or staging lock.
-3. Run `just test-install`. Expect exit 0. The suite uses stub host CLIs to check install, rerun, a new checkout path, dry-run, uninstall, and bad arguments.
+3. Run `TMPDIR=/var/tmp just test-install` on a system where /var/tmp permits execution. Expect exit 0 and `test_install: passed`. The suite uses stub host CLIs for registration, dry-run and removal. It also requires the real `agy` CLI to validate the staged plugin with `plugin validate --strict`.
 
 ## Gotchas
 

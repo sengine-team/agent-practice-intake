@@ -1,6 +1,6 @@
 """Check work-graph YAML in this repo's Markdown against the bundled schema.
 
-Finds every Markdown file, asks the scanner for in-scope YAML fences, and
+Checks Markdown under docs/ and plugin/, asks the scanner for in-scope YAML fences, and
 asks the validator for schema errors, duplicate IDs and self-links.
 """
 
@@ -11,8 +11,13 @@ import sys
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
-from work_graph_scan import Scan
-from work_graph_validate import check_block
+
+if __package__:
+    from .work_graph_scan import Scan
+    from .work_graph_validate import check_block
+else:
+    from work_graph_scan import Scan
+    from work_graph_validate import check_block
 
 ROOT = Path(__file__).resolve().parent.parent
 REFERENCE = ROOT / "plugin/skills/collect-requirements/references/work-graph.md"

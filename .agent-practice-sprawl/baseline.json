@@ -2,17 +2,7 @@
   "graph_rule": 1,
   "sections": {
     "arch-api-break": {},
-    "arch-dead-code": {
-      "scripts/check_work_graphs.py::Callable": {
-        "value": 1
-      },
-      "scripts/check_work_graphs.py::Iterator": {
-        "value": 1
-      },
-      "scripts/check_work_graphs.py::ValidationError": {
-        "value": 1
-      }
-    },
+    "arch-dead-code": {},
     "arch-dead-shim": {},
     "arch-middle-man": {},
     "arch-passthrough": {},

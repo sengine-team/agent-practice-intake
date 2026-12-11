@@ -15,12 +15,12 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
-FENCE = re.compile(r"^\s*(`{3,}|~{3,})\s*([^\s`]*)")
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 
 
 def closes(match: re.Match[str] | None, marker: str) -> bool:
     """Return whether a fence line closes the fence opened with marker."""
-    if match is None or match.group(2):
+    if match is None or match.group(2).strip():
         return False
     run = match.group(1)
     return run[0] == marker[0] and len(run) >= len(marker)
@@ -48,7 +48,11 @@ class Scan:
             if self.fence is not None:
                 self.inside_fence(line, match)
             elif match:
-                self.fence = (match.group(1), match.group(2).lower(), number)
+                marker, info = match.groups()
+                if marker.startswith("`") and "`" in info:
+                    continue
+                lang = info.split(maxsplit=1)[0].lower() if info.strip() else ""
+                self.fence = (marker, lang, number)
                 self.body = []
             elif heading := HEADING.match(line):
                 self.at_heading(number, len(heading.group(1)), heading.group(2))

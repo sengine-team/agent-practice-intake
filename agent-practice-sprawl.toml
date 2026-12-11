@@ -7,8 +7,7 @@ generated = []
 vendor = []
 
 [graph]
-# `python scripts/check_work_graphs.py` puts scripts/ on sys.path. These files
-# stay out of a package so that entry point can import its two helpers.
+# Standalone checker and sibling helpers for the direct script entry point.
 loose = [
   "scripts/check_work_graphs.py",
   "scripts/work_graph_scan.py",
@@ -23,14 +22,14 @@ max_unpushed_commits = 30
 [[module]]
 name = "tests"
 paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
-budget_lines = 759
-reason = "Raised 2026-12-11 for the stubbed host-installer tests. 660 lines plus 15%."
+budget_lines = 700
+reason = "Measured by agent-practice-sprawl on 2026-12-11 with no allowance."
 
 [[module]]
 name = "scripts"
 paths = ["scripts/**"]
-budget_lines = 212
-reason = "Set 2026-12-06: 184 lines plus 15%. Owner to review."
+budget_lines = 180
+reason = "Measured by agent-practice-sprawl on 2026-12-11 with no allowance."
 owns = "Check work-graph YAML in this repo against the bundled schema."
 capabilities = []
 consumers = []
@@ -38,8 +37,8 @@ consumers = []
 [[module]]
 name = "skills"
 paths = ["plugin/skills/**"]
-budget_lines = 315
-reason = "Set 2026-12-06: 274 lines of skill text and schema plus 15%. Owner to review."
+budget_lines = 244
+reason = "Measured by agent-practice-sprawl on 2026-12-11 with no allowance."
 owns = "Interview, filing, grooming and run-planning instructions agents follow, with the work-graph convention and schema."
 capabilities = []
 consumers = []
@@ -48,4 +47,4 @@ consumers = []
 name = "unassigned"
 paths = []
 budget_lines = 0
-reason = "Set by agent-practice-sprawl init 2026-12-06: current size plus 15%. Owner to review."
+reason = "Measured by agent-practice-sprawl on 2026-12-11 with no allowance."
