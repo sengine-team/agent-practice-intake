@@ -17,6 +17,8 @@ Install the plugin from a local checkout for your host:
 
 ## Workflow & references
 
+- [Intake feature map](docs/features/README.md)
+
 - [Interview workflow](plugin/skills/collect-requirements/SKILL.md) · [Current interview and proposed request](docs/context/intent-map.md)
 - [Backlog grooming](plugin/skills/groom-backlog/SKILL.md) · [Run an intake backlog with Agent Practice Ops](plugin/skills/run-intake-backlog/SKILL.md)
 - [Feature request format](docs/feature-requests/README.md) · [Work graph fields and example](plugin/skills/collect-requirements/references/work-graph.md)

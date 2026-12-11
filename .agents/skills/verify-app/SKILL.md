@@ -1,0 +1,74 @@
+---
+name: verify-app
+description: Verify Agent Practice Intake skills and record checks in a disposable checkout.
+---
+# Verify Agent Practice Intake
+
+Use a disposable clone to drive an interview, groom its request, preview a run and test the two record checks.
+
+## Launch
+
+Run these commands in one Bash session from a clean checkout of the commit under test. The skill driver is the current agent reading the three project-local skills.
+
+```bash
+source_repo=$(git rev-parse --show-toplevel)
+test -z "$(git status --porcelain)" || { echo "Commit the target revision or use a clean checkout." >&2; exit 1; }
+scratch=$(mktemp -d)
+evidence=$(mktemp -d)
+git clone --quiet --no-local "$source_repo" "$scratch/intake"
+cd "$scratch/intake"
+git remote remove origin
+mkdir -p .agents/skills
+cp -R plugin/skills/. .agents/skills/
+git config user.name 'Intake verifier'
+git config user.email verifier@localhost
+printf 'Evidence directory: %s\n' "$evidence"
+git rev-parse HEAD > "$evidence/base"
+```
+
+## Doctor
+
+Check these tools before creating records. Select a docs CLI that can scaffold a feature. The dry run only prints the template.
+
+```bash
+for tool in git just jq cmp uv agent-practice-docs; do command -v "$tool" || exit 1; done
+agent-practice-docs new feature probe --status draft --dry-run
+just check-plugin && just check-work-graphs
+```
+
+## Drive
+
+1. Follow the [capture example](../../../docs/features/collect-requirements.md) for `feat.capture` and `feat.resume`. Act as the project agent using the copied skill and only the scratch checkout. Save the numbered readback, pause, then resume from the record.
+2. Follow the [correction example](../../../docs/features/groom-backlog.md) for `feat.revise` and `feat.readiness`. Compare the request ID, release evidence and owner decisions before and after a second grooming pass. Save the changed records and readiness report.
+3. Follow the [plan preview](../../../docs/features/run-intake-backlog.md) for `feat.plan`. Write the plan to `$evidence/plan.md` and record the scratch revision. Stop before `feat.dispatch`; the real command starts workers.
+4. Follow the [CLI cases](../../../docs/features/verify-records.md) for `feat.template` and `feat.graph`. For the graph failure, copy the saved request ID into a second observation under a Work graph heading and set its `links.part_of` to itself. Restore the template and remove the extra observation before the last checks.
+5. Rerun both record checks, then run `just docs > "$evidence/docs.log" 2>&1` in the scratch checkout. Expect all three commands to exit zero. Keep the docs log with the evidence.
+
+## Evidence
+
+Capture both command output streams and the exit status for each CLI case. A negative case passes when its specific diagnostic appears and the command fails. For the skill cases, save the readback, proposed request, correction, readiness report and plan before cleanup. Mark each ID Pass for an observed match, Fail for an observed mismatch, or Unrun with the reason.
+
+## Cleanup
+
+Copy scratch records and local commit history before removing the clone. The evidence directory survives.
+
+```bash
+git log --oneline > "$evidence/history"
+cp -R docs/interviews docs/feature-requests "$evidence/"
+cd "$source_repo"
+rm -rf -- "${scratch:?}/intake"
+rmdir "$scratch"
+```
+
+## Helpers
+
+Use the bundled feature-request template and work graph example in the scratch checkout.
+
+## Feature-to-Source Map
+
+| Feature document under docs/features | Source paths |
+| --- | --- |
+| collect-requirements.md | `plugin/skills/collect-requirements/SKILL.md`, `plugin/skills/collect-requirements/references/feature-request.md`, `plugin/skills/collect-requirements/references/work-graph.md` |
+| groom-backlog.md | `plugin/skills/groom-backlog/SKILL.md`, `plugin/skills/collect-requirements/references/work-graph.md` |
+| run-intake-backlog.md | `plugin/skills/run-intake-backlog/SKILL.md`, `plugin/skills/groom-backlog/SKILL.md` |
+| verify-records.md | `justfile`, `scripts/check_work_graphs.py`, `plugin/skills/collect-requirements/references/work-graph.schema.json`, `docs/feature-requests/TEMPLATE.md`, `plugin/skills/collect-requirements/references/feature-request.md`, `plugin/.claude-plugin/plugin.json`, `plugin/.codex-plugin/plugin.json`, `plugin/.antigravity-plugin/plugin.json` |
