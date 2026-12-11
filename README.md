@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-12-09
+last_verified: 2026-12-11
 ---
 # Agent Practice Intake
 
@@ -9,11 +9,24 @@ Tell the agent “collect requirements” and describe a new idea, a change, or 
 
 ## Install
 
-Install the plugin from a local checkout for your host:
+From this checkout, register the plugin for every host CLI found on `PATH`:
 
-- **Antigravity (`agy`):** `agy plugin install ./plugin`
-- **Grok:** `grok plugin install ./plugin --trust`
-- **Claude Code / Codex:** add the local checkout as a plugin source or copy `plugin/skills/*` into your skills directory.
+```sh
+./install.sh
+```
+
+`just install` runs that script and forwards its arguments. The script copies the plugin into `$XDG_DATA_HOME/agent-practices/agent-practice-intake/` (or `~/.local/share/agent-practices/agent-practice-intake/` when `XDG_DATA_HOME` is unset) and registers that copy.
+
+```sh
+./install.sh --host claude,codex
+./install.sh --host all
+./install.sh --dry-run
+./install.sh --uninstall
+```
+
+`--host auto` is the default. It registers each of `claude`, `codex`, `grok`, and `agy` that is on `PATH`, and prints one skip line for each missing CLI. `--host all` requires all four. `--host none` skips registration. `--dry-run` prints the plan and leaves the machine unchanged. `--uninstall` removes this plugin's registrations for the selected hosts.
+
+The installer does not create per-repo interview files. Add `docs/interviews/`, `docs/feature-requests/`, and `docs/context/intent-map.md` in the product repo when that work starts.
 
 ## Workflow & references
 

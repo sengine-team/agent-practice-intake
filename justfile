@@ -9,16 +9,26 @@ default:
     @just --list --unsorted
 
 # Run every repository check.
-check: check-plugin check-work-graphs lint docs agent-practice-sprawl
+check: check-plugin check-work-graphs lint docs agent-practice-sprawl test-install
 
 # Full CI gate.
 ci: check
+
+# Register host plugins. Forwards every argument to ./install.sh.
+install *args:
+    ./install.sh "$@"
+
+# Run the installer against stub host CLIs.
+test-install:
+    bash tests/test_install.bash
 
 # Check that all three plugin manifests parse and agree, and the bundled request template matches the repo's.
 check-plugin:
     jq -e '.name == "agent-practice-intake" and (.version | type == "string")' plugin/.claude-plugin/plugin.json >/dev/null
     jq -e -n --slurpfile a plugin/.claude-plugin/plugin.json --slurpfile b plugin/.codex-plugin/plugin.json '$a[0].name == $b[0].name and $a[0].version == $b[0].version and $a[0].description == $b[0].description' >/dev/null
     jq -e -n --slurpfile a plugin/.claude-plugin/plugin.json --slurpfile b plugin/.antigravity-plugin/plugin.json '$a[0].name == $b[0].name and $a[0].version == $b[0].version and $a[0].description == $b[0].description' >/dev/null
+    jq -e '.name == "agent-practice-intake-local" and .plugins[0].name == "agent-practice-intake" and .plugins[0].source == "./plugin"' .claude-plugin/marketplace.json >/dev/null
+    jq -e '.name == "agent-practice-intake-local" and .plugins[0].name == "agent-practice-intake" and .plugins[0].source.path == "./plugin"' .agents/plugins/marketplace.json >/dev/null
     cmp docs/feature-requests/TEMPLATE.md plugin/skills/collect-requirements/references/feature-request.md
 
 # Check work-graph YAML: schema, duplicate IDs and self-links. Links between nodes are not resolved.

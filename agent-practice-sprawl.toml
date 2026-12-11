@@ -18,8 +18,8 @@ max_unpushed_commits = 30
 [[module]]
 name = "tests"
 paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
-budget_lines = 0
-reason = "Set by agent-practice-sprawl init 2026-12-06: current size plus 15%. Owner to review."
+budget_lines = 759
+reason = "Raised 2026-12-11 for the stubbed host-installer tests. 660 lines plus 15%."
 
 [[module]]
 name = "scripts"
