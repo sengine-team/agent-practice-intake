@@ -7,8 +7,13 @@ generated = []
 vendor = []
 
 [graph]
-# A standalone check script run by `just check-work-graphs`; it imports nothing local.
-loose = ["scripts/check_work_graphs.py"]
+# `python scripts/check_work_graphs.py` puts scripts/ on sys.path. These files
+# stay out of a package so that entry point can import its two helpers.
+loose = [
+  "scripts/check_work_graphs.py",
+  "scripts/work_graph_scan.py",
+  "scripts/work_graph_validate.py",
+]
 
 [hygiene]
 require_files = ["AGENTS.md"]

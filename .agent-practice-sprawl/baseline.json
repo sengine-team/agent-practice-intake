@@ -32,6 +32,9 @@
     "module-cluster": {
       "scripts::clusters": {
         "value": 0
+      },
+      "skills::clusters": {
+        "value": 0
       }
     },
     "module-consumer": {},
@@ -44,11 +47,7 @@
     },
     "smell-async": {},
     "smell-changelog-comment": {},
-    "smell-cognitive-complexity": {
-      "scripts/check_work_graphs.py::yaml_blocks": {
-        "value": 1
-      }
-    },
+    "smell-cognitive-complexity": {},
     "smell-cognitive-complexity-full": {},
     "smell-commented-out-code": {},
     "smell-commented-out-code-full": {},

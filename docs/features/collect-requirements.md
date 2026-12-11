@@ -31,6 +31,7 @@ Ask the project agent to “collect requirements.” Give it a fragment, dictati
 1. Say “Show my last bookmark when I reopen. File a proposal only.” Expect the original quote in the interview and a Proposed request with an observable example.
 2. Ask where a document with no bookmark should open and leave the choice open. Expect a question ID linked to the affected request.
 3. Pause. Check that the record names the next decision and releases the session. On resume, expect a summary of the saved decision and the same interview when ownership permits.
+4. Say that search should feel fast, and give no workload, unit, or threshold. Expect that sentence to stay a goal. Then say a search of 10,000 catalog rows returns in under 200 ms. Expect the acceptance example to name that workload, milliseconds as the unit, and 200 ms as the threshold.
 
 ## Gotchas
 

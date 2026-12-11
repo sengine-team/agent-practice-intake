@@ -38,11 +38,12 @@ just check-plugin && just check-work-graphs
 
 ## Drive
 
-1. Follow the [capture example](../../../docs/features/collect-requirements.md) for `feat.capture` and `feat.resume`. Act as the project agent using the copied skill and only the scratch checkout. Save the numbered readback, pause, then resume from the record.
+1. Follow the [capture example](../../../docs/features/collect-requirements.md) for `feat.capture` and `feat.resume`. Act as the project agent using the copied skill and only the scratch checkout. Save the numbered readback, pause, then resume from the record. In the same pass, keep a quality sentence that has no workload, unit, or threshold as a goal, and file one that names all three.
 2. Follow the [correction example](../../../docs/features/groom-backlog.md) for `feat.revise` and `feat.readiness`. Compare the request ID, release evidence and owner decisions before and after a second grooming pass. Save the changed records and readiness report.
 3. Follow the [plan preview](../../../docs/features/run-intake-backlog.md) for `feat.plan`. Write the plan to `$evidence/plan.md` and record the scratch revision. Stop before `feat.dispatch`; the real command starts workers.
 4. Follow the [CLI cases](../../../docs/features/verify-records.md) for `feat.template` and `feat.graph`. For the graph failure, copy the saved request ID into a second observation under a Work graph heading and set its `links.part_of` to itself. Restore the template and remove the extra observation before the last checks.
-5. Rerun both record checks, then run `just docs > "$evidence/docs.log" 2>&1` in the scratch checkout. Expect all three commands to exit zero. Keep the docs log with the evidence.
+5. Follow the [install example](../../../docs/features/install-plugin.md) for `feat.hosts`, `feat.dry-run`, and `feat.uninstall`. Run `just test-install` in the scratch checkout. Expect exit zero.
+6. Rerun both record checks, then run `just docs > "$evidence/docs.log" 2>&1` in the scratch checkout. Expect all three commands to exit zero. Keep the docs log with the evidence.
 
 ## Evidence
 
@@ -71,4 +72,5 @@ Use the bundled feature-request template and work graph example in the scratch c
 | collect-requirements.md | `plugin/skills/collect-requirements/SKILL.md`, `plugin/skills/collect-requirements/references/feature-request.md`, `plugin/skills/collect-requirements/references/work-graph.md` |
 | groom-backlog.md | `plugin/skills/groom-backlog/SKILL.md`, `plugin/skills/collect-requirements/references/work-graph.md` |
 | run-intake-backlog.md | `plugin/skills/run-intake-backlog/SKILL.md`, `plugin/skills/groom-backlog/SKILL.md` |
-| verify-records.md | `justfile`, `scripts/check_work_graphs.py`, `plugin/skills/collect-requirements/references/work-graph.schema.json`, `docs/feature-requests/TEMPLATE.md`, `plugin/skills/collect-requirements/references/feature-request.md`, `plugin/.claude-plugin/plugin.json`, `plugin/.codex-plugin/plugin.json`, `plugin/.antigravity-plugin/plugin.json` |
+| verify-records.md | `justfile`, `scripts/check_work_graphs.py`, `scripts/work_graph_scan.py`, `scripts/work_graph_validate.py`, `plugin/skills/collect-requirements/references/work-graph.schema.json`, `docs/feature-requests/TEMPLATE.md`, `plugin/skills/collect-requirements/references/feature-request.md`, `plugin/.claude-plugin/plugin.json`, `plugin/.codex-plugin/plugin.json`, `plugin/.antigravity-plugin/plugin.json` |
+| install-plugin.md | `install.sh`, `justfile`, `tests/test_install.bash`, `tests/lib/install_harness.bash`, `tests/install_cli.bash`, `tests/install_publish.bash`, `tests/install_remove.bash` |
