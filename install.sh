@@ -4,13 +4,16 @@
 # Usage:
 #   ./install.sh [--host auto|all|claude|codex|grok|agy|none|<csv>] [--dry-run] [--uninstall]
 #
-# Direct execution uses bash. When a POSIX shell runs this file, the prologue
-# re-execs it under bash before the rest of the script. set is first so a
-# POSIX shell that understands pipefail still fails closed, and so the Bash
-# header check sees the options before any other command.
+# set is the first command so the Bash header check sees strict options before
+# any other command. Dash accepts that line, then re-execs bash. Bash started
+# as sh is already in POSIX mode, and a failed redirection there exits before
+# || can report it, so that process re-execs bash on the next line.
 # shellcheck shell=bash
 set -euo pipefail
 if [ -z "${BASH_VERSION-}" ]; then
+	exec bash "$0" "$@"
+fi
+if shopt -qo posix; then
 	exec bash "$0" "$@"
 fi
 shopt -s inherit_errexit
@@ -26,6 +29,9 @@ mode=
 version_dir=
 stage_root=
 root=
+work_dir=
+build_tmp=
+current_tmp=
 
 usage() {
 	cat <<'EOF'
@@ -47,6 +53,25 @@ EOF
 die() {
 	printf 'install.sh: %s\n' "$*" >&2
 	exit 1
+}
+
+# cleanup_temps: drop this process's stage temps and keep the incoming status.
+cleanup_temps() {
+	local rc=$?
+	local path
+	trap - EXIT INT TERM
+	for path in "$work_dir" "$build_tmp" "$current_tmp"; do
+		if [[ -z $path || ! -e $path ]]; then
+			continue
+		fi
+		if ! rm -rf -- "$path"; then
+			printf 'install.sh: cleanup failed: %s\n' "$path" >&2
+			if [[ $rc -eq 0 ]]; then
+				rc=1
+			fi
+		fi
+	done
+	exit "$rc"
 }
 
 usage_err() {
@@ -352,7 +377,7 @@ content_hash() {
 	listing=$(
 		cd "$dir" || exit 1
 		find plugin .claude-plugin .agents -type f -print0 |
-			sort -z |
+			LC_ALL=C sort -z |
 			while IFS= read -r -d '' file; do
 				sha256sum -- "$file" || exit 1
 			done
@@ -360,30 +385,41 @@ content_hash() {
 	if [[ -z $listing ]]; then
 		return 1
 	fi
-	printf '%s\n' "$listing" | sha256sum | awk 'NR==1 { print $1 }'
+	printf '%s\n' "$listing" | LC_ALL=C sha256sum | LC_ALL=C awk 'NR==1 { print $1 }'
 }
 
 write_build() {
-	local dest=$1 hash version tmp
+	local dest=$1 hash version
 	hash=${version_dir##*/}
-	version=$(jq -r '.version' "$root/plugin/.claude-plugin/plugin.json") || return 1
+	version=$(jq -r '.version' "$dest/plugin/.claude-plugin/plugin.json") || return 1
 	if [[ -z $version || $version == null ]]; then
 		return 1
 	fi
-	tmp=$(mktemp "$stage_root/.build.XXXXXX") || return 1
-	{
-		printf 'repo=%s\n' "$PLUGIN"
-		printf 'source=%s\n' "$root"
-		printf 'hash=%s\n' "$hash"
-		printf 'version=%s\n' "$version"
-	} >"$tmp" || {
-		rm -f -- "$tmp"
+	build_tmp=$(mktemp "$stage_root/.build.XXXXXX") || return 1
+	if ! {
+		printf 'repo=%s\n' "$PLUGIN" &&
+			printf 'source=%s\n' "$root" &&
+			printf 'hash=%s\n' "$hash" &&
+			printf 'version=%s\n' "$version"
+	} >"$build_tmp"; then
 		return 1
-	}
-	mv -f -- "$tmp" "$dest/BUILD" || {
-		rm -f -- "$tmp"
+	fi
+	if ! mv -f -- "$build_tmp" "$dest/BUILD"; then
 		return 1
-	}
+	fi
+	build_tmp=
+}
+
+discard_work() {
+	if [[ -z $work_dir ]]; then
+		return 0
+	fi
+	if [[ -e $work_dir ]]; then
+		if ! rm -rf -- "$work_dir"; then
+			return 1
+		fi
+	fi
+	work_dir=
 }
 
 copy_checkout() {
@@ -396,43 +432,51 @@ copy_checkout() {
 
 publish_version() {
 	local hash work
-	hash=$(content_hash "$root") || die 'cannot hash the checkout'
+	mkdir -p -- "$stage_root/versions" || die 'cannot create the versions directory'
+	work=$(mktemp -d "$stage_root/.work.XXXXXX") || die 'cannot create a staging directory'
+	work_dir=$work
+	if ! copy_checkout "$work"; then
+		die 'cannot copy the plugin into staging'
+	fi
+	hash=$(content_hash "$work") || die 'cannot hash the staged plugin'
 	if [[ ! $hash =~ ^[0-9a-f]{64}$ ]]; then
 		die 'content hash was not a sha256 digest'
 	fi
 	version_dir=$stage_root/versions/$hash
-	mkdir -p -- "$stage_root/versions" || die 'cannot create the versions directory'
 	if [[ -f $version_dir/BUILD ]]; then
-		write_build "$version_dir" || die 'cannot refresh the build marker'
+		if ! write_build "$version_dir"; then
+			die 'cannot refresh the build marker'
+		fi
+		discard_work || die 'cannot remove the temporary stage'
 		return 0
 	fi
-	work=$(mktemp -d "$stage_root/.work.XXXXXX") || die 'cannot create a staging directory'
-	if ! copy_checkout "$work"; then
-		rm -rf -- "$work"
-		die 'cannot copy the plugin into staging'
-	fi
 	if ! write_build "$work"; then
-		rm -rf -- "$work"
 		die 'cannot write the build marker'
 	fi
-	if ! mv -- "$work" "$version_dir"; then
-		rm -rf -- "$work"
-		if [[ ! -f $version_dir/BUILD ]]; then
-			die 'cannot publish the staged plugin'
-		fi
+	if mv -T -- "$work" "$version_dir"; then
+		work_dir=
+		return 0
 	fi
+	if [[ -f $version_dir/BUILD ]]; then
+		discard_work || die 'cannot remove the temporary stage'
+		return 0
+	fi
+	die 'cannot publish the staged plugin'
 }
 
 point_current() {
-	local link_tmp
-	link_tmp=$stage_root/current.next.$$
-	ln -s "versions/${version_dir##*/}" "$link_tmp" || die 'cannot create the current symlink'
-	mv -Tf "$link_tmp" "$stage_root/current" || die 'cannot publish the current symlink'
+	current_tmp=$stage_root/current.next.$$
+	ln -s "versions/${version_dir##*/}" "$current_tmp" || die 'cannot create the current symlink'
+	mv -Tf "$current_tmp" "$stage_root/current" || die 'cannot publish the current symlink'
+	current_tmp=
 }
 
+# lock_stage: flock a sibling of the stage directory. Uninstall must not create
+# the stage directory, and removing the stage must not unlink the lock.
 lock_stage() {
-	mkdir -p -- "$stage_root" || die 'cannot create the staging root'
-	exec 9>"$stage_root/.lock" || die 'cannot open the staging lock'
+	local parent=${stage_root%/*}
+	mkdir -p -- "$parent" || die 'cannot create the practices directory'
+	exec 9>"$parent/agent-practice-intake.lock" || die 'cannot open the staging lock'
 	flock 9 || die 'cannot lock the staging directory'
 }
 
@@ -666,6 +710,9 @@ main() {
 	need_tool find
 	need_tool sort
 	need_tool mktemp
+	trap 'cleanup_temps' EXIT
+	trap 'exit 130' INT
+	trap 'exit 143' TERM
 	lock_stage
 	if [[ $do_uninstall -eq 0 ]]; then
 		publish_version

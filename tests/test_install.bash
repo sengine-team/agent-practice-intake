@@ -9,9 +9,6 @@ dash_bin=
 if found=$(command -v agy); then
 	real_agy=$found
 fi
-if found=$(command -v just); then
-	just_bin=$found
-fi
 if found=$(command -v dash); then
 	dash_bin=$found
 fi
@@ -22,6 +19,16 @@ fail() {
 	printf 'test_install: %s\n' "$*" >&2
 	exit 1
 }
+
+# Prefer a real just binary. The mise shim fails when PATH is only the test tools.
+if type -ap just >/dev/null; then
+	while IFS= read -r candidate; do
+		resolved=$(readlink -f -- "$candidate") || fail "cannot resolve $candidate"
+		case $resolved in */mise) continue ;; esac
+		just_bin=$candidate
+		break
+	done < <(type -ap just)
+fi
 
 tools=$tmp/tools
 mkdir -p -- "$tools"
@@ -344,6 +351,18 @@ run_copy() {
 	printf '%s\n' "$status" >"$dir/status"
 }
 
+run_locale() {
+	local dir=$1 locale=$2
+	shift 2
+	local path=$dir/stubs:$tools
+	set +e
+	HOME="$dir/home" XDG_DATA_HOME="$dir/data" PATH="$path" LC_ALL="$locale" \
+		bash "$root/install.sh" "$@" >"$dir/out" 2>&1
+	status=$?
+	set -e
+	printf '%s\n' "$status" >"$dir/status"
+}
+
 new_case() {
 	local name=$1
 	case_dir=$tmp/$name
@@ -375,6 +394,16 @@ seed_grok_duplicates() {
 stage_of() {
 	local dir=$1
 	printf '%s\n' "$dir/data/agent-practices/agent-practice-intake"
+}
+
+lock_of() {
+	local dir=$1
+	printf '%s\n' "$dir/data/agent-practices/agent-practice-intake.lock"
+}
+
+version_dirs() {
+	local dir=$1
+	find "$(stage_of "$dir")/versions" -mindepth 1 -maxdepth 1 -type d
 }
 
 count_name() {
@@ -437,6 +466,7 @@ assert_status "$(cat "$case_dir/status")" 0 '--host none'
 grep -q 'skipped' "$case_dir/out" || fail '--host none did not say it skipped'
 log_lacks "$case_dir" 'claude '
 [[ ! -e $(stage_of "$case_dir") ]] || fail '--host none created a stage directory'
+[[ ! -e $(lock_of "$case_dir") ]] || fail '--host none created the staging lock'
 
 new_case auto-none
 # Stubs exist but are not on PATH.
@@ -581,6 +611,7 @@ grep -q 'dry-run: claude plugin marketplace add' "$case_dir/out" || fail 'dry-ru
 grep -q 'dry-run: agy plugin validate --strict' "$case_dir/out" || fail 'dry-run omitted agy validate'
 [[ ! -s $case_dir/state/log ]] || fail 'dry-run invoked a host CLI'
 [[ ! -e $(stage_of "$case_dir") ]] || fail 'dry-run created a stage directory'
+[[ ! -e $(lock_of "$case_dir") ]] || fail 'dry-run created the staging lock'
 after=$(jq -c '.' "$case_dir/state/claude-market.json")
 assert_eq "$after" "$before" 'dry-run changed Claude state'
 
@@ -592,6 +623,7 @@ assert_status "$(cat "$case_dir/status")" 0 'install before uninstall'
 run_sh "$case_dir" bash --uninstall --host all
 assert_status "$(cat "$case_dir/status")" 0 'uninstall all'
 [[ ! -e $(stage_of "$case_dir") ]] || fail 'uninstall left the stage directory'
+[[ -f $(lock_of "$case_dir") ]] || fail 'uninstall removed the staging lock'
 assert_eq "$(jq -r '[.[] | select(.name=="agent-practice-intake-local")] | length' "$case_dir/state/claude-market.json")" 0 \
 	'claude marketplace after uninstall'
 assert_eq "$(jq -r '[.[] | select(.name=="other-market")] | length' "$case_dir/state/claude-market.json")" 1 \
@@ -615,6 +647,61 @@ assert_eq "$(jq -r '[.[] | select(.name=="agent-practice-intake-local")] | lengt
 	'partial uninstall left Claude'
 assert_eq "$(count_name "$case_dir/state/grok.json" agent-practice-intake)" 1 'partial uninstall removed Grok'
 [[ -d $(stage_of "$case_dir")/versions ]] || fail 'partial uninstall removed the stage'
+[[ -f $(lock_of "$case_dir") ]] || fail 'partial uninstall removed the staging lock'
+
+new_case uninstall-absent
+run_sh "$case_dir" bash --uninstall --host claude
+assert_status "$(cat "$case_dir/status")" 0 'uninstall when nothing is installed'
+[[ ! -e $(stage_of "$case_dir") ]] || fail 'absent uninstall created the stage directory'
+[[ -f $(lock_of "$case_dir") ]] || fail 'absent uninstall did not lock beside the stage'
+
+new_case locale-hash
+run_locale "$case_dir" C --host claude
+assert_status "$(cat "$case_dir/status")" 0 'install under LC_ALL=C'
+c_version=$(version_dirs "$case_dir")
+run_locale "$case_dir" en_US.utf8 --host claude
+assert_status "$(cat "$case_dir/status")" 0 'install under en_US.utf8'
+assert_eq "$(version_dirs "$case_dir")" "$c_version" 'locale changed the version id'
+
+new_case unstaged-skill
+copy=$case_dir/checkout
+copy_checkout "$copy"
+mkdir -p -- "$copy/.agents/skills/verify-app"
+printf 'one\n' >"$copy/.agents/skills/verify-app/SKILL.md"
+run_copy "$case_dir" "$copy" --host claude
+assert_status "$(cat "$case_dir/status")" 0 'install ignores unstaged skill'
+staged=$(version_dirs "$case_dir")
+[[ -f $staged/.agents/plugins/marketplace.json ]] || fail 'staged marketplace missing'
+[[ ! -e $staged/.agents/skills ]] || fail 'staged tree included .agents/skills'
+printf 'two\n' >"$copy/.agents/skills/verify-app/SKILL.md"
+run_copy "$case_dir" "$copy" --host claude
+assert_status "$(cat "$case_dir/status")" 0 'skill edit install'
+assert_eq "$(version_dirs "$case_dir")" "$staged" 'unstaged skill change published a new version'
+
+new_case publish-collision
+run_sh "$case_dir" bash --host claude
+assert_status "$(cat "$case_dir/status")" 0 'install before collision'
+published=$(version_dirs "$case_dir")
+rm -f -- "$published/BUILD"
+printf 'sentinel\n' >"$published/sentinel"
+run_sh "$case_dir" bash --host claude
+assert_status "$(cat "$case_dir/status")" 1 'publish onto an incomplete version'
+grep -F -q 'cannot publish the staged plugin' "$case_dir/out" || fail 'collision did not report publish failure'
+[[ -f $published/sentinel ]] || fail 'collision replaced the existing version directory'
+[[ -z $(find "$published" -name '.work.*' -print) ]] || fail 'collision nested a work directory'
+[[ -z $(find "$(stage_of "$case_dir")" -maxdepth 1 \( -name '.work.*' -o -name '.build.*' -o -name 'current.next.*' \) -print) ]] || fail 'collision left a temp path'
+
+new_case posix-lock
+mkdir -p -- "$case_dir/data/agent-practices/agent-practice-intake.lock"
+set +e
+HOME="$case_dir/home" XDG_DATA_HOME="$case_dir/data" PATH="$case_dir/stubs:$tools" \
+	"$tools/bash" --posix "$root/install.sh" --host claude >"$case_dir/out" 2>&1
+status=$?
+set -e
+printf '%s\n' "$status" >"$case_dir/status"
+assert_status "$status" 1 'posix lock open failure'
+grep -F -q 'cannot open the staging lock' "$case_dir/out" || fail 'posix mode exited before the lock error'
+[[ ! -e $(stage_of "$case_dir") ]] || fail 'posix lock failure created the stage directory'
 
 new_case positional
 run_sh "$case_dir" bash claude
@@ -655,6 +742,7 @@ if [[ -n $just_bin ]]; then
 	assert_status "$status" 0 'just install --host none'
 	grep -q 'skipped' "$case_dir/out" || fail 'just install did not run ./install.sh'
 	[[ ! -e $(stage_of "$case_dir") ]] || fail 'just install --host none created a stage directory'
+	[[ ! -e $(lock_of "$case_dir") ]] || fail 'just install --host none created the staging lock'
 fi
 
 printf 'test_install: passed\n'
