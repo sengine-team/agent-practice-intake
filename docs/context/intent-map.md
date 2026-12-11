@@ -5,6 +5,8 @@ last_verified: 2026-12-07
 ---
 # Intake work
 
+- [Public Domain catalog failure triage interview](../interviews/2026-12-11-public-domain-catalog-failure-triage.md)
+- [Daily catalog failure triage request](../feature-requests/2026-12-11-daily-catalog-failure-triage.md)
 - [Feedback interview](../interviews/2026-12-05-intake-feedback.md)
 - [Proposed review workflow](../feature-requests/2026-12-05-review-intake.md)
 - [Automated Immich upgrades interview](../interviews/2026-12-07-immich-auto-upgrade.md)
