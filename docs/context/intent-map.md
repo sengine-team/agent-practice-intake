@@ -5,6 +5,7 @@ last_verified: 2026-12-11
 ---
 # Intake work
 
+- [Cross-platform CI for the 13 public agent-practice repositories](../feature-requests/2026-12-11-cross-platform-ci.md)
 - [Ops overall and division timeline interview](../interviews/2026-12-11-ops-division-timeline.md)
 - [Ops overall and division timeline request, including fleet mix](../feature-requests/2026-12-11-ops-division-timeline.md)
 - [Browser stress fixtures and reference-to-token interview](../interviews/2026-12-11-browser-stress-and-reference-tokens.md)
