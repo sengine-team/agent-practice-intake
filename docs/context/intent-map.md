@@ -1,10 +1,12 @@
 ---
 kind: process
 status: active
-last_verified: 2026-12-07
+last_verified: 2026-12-11
 ---
 # Intake work
 
+- [Ops overall and division timeline interview](../interviews/2026-12-11-ops-division-timeline.md)
+- [Ops overall and division timeline request](../feature-requests/2026-12-11-ops-division-timeline.md)
 - [Public Domain catalog failure triage interview](../interviews/2026-12-11-public-domain-catalog-failure-triage.md)
 - [Daily catalog failure triage request](../feature-requests/2026-12-11-daily-catalog-failure-triage.md)
 - [Feedback interview](../interviews/2026-12-05-intake-feedback.md)
