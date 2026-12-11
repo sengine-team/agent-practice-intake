@@ -6,7 +6,7 @@ last_verified: 2026-12-11
 # Intake work
 
 - [Ops overall and division timeline interview](../interviews/2026-12-11-ops-division-timeline.md)
-- [Ops overall and division timeline request](../feature-requests/2026-12-11-ops-division-timeline.md)
+- [Ops overall and division timeline request, including fleet mix](../feature-requests/2026-12-11-ops-division-timeline.md)
 - [Browser stress fixtures and reference-to-token interview](../interviews/2026-12-11-browser-stress-and-reference-tokens.md)
 - [Browser stress fixtures and reference-to-token request, held until Ops returns](../feature-requests/2026-12-11-browser-stress-and-reference-tokens.md)
 - [Public Domain catalog failure triage interview](../interviews/2026-12-11-public-domain-catalog-failure-triage.md)
