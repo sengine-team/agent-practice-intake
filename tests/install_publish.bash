@@ -28,9 +28,6 @@ stage=$(stage_of "$case_dir")
 cmp -s "$root/plugin/.claude-plugin/plugin.json" "$stage/current/plugin/.claude-plugin/plugin.json" ||
 	fail 'staged manifest differs'
 
-new_case spaced-xdg
-rm -rf -- "$case_dir"
-mkdir -p -- "$tmp/space dir"
 case_dir=$tmp/space\ dir/case
 make_stubs "$case_dir"
 run_sh "$case_dir" bash --host claude,codex
@@ -56,12 +53,18 @@ assert_eq "$(count_name "$case_dir/state/grok.json" agent-practice-intake)" 1 'g
 assert_eq "$(count_name "$case_dir/state/grok.json" other-plugin)" 1 'foreign grok after first install'
 assert_eq "$(jq -r '[.[] | select(.name=="other-market")] | length' "$case_dir/state/claude-market.json")" 1 \
 	'foreign claude marketplace'
-versions=$(find "$(stage_of "$case_dir")/versions" -mindepth 1 -maxdepth 1 -type d | wc -l)
+versions=$(version_dirs "$case_dir" | wc -l)
 versions=${versions//[[:space:]]/}
 assert_eq "$versions" 1 'version directories after first install'
-stage=$(stage_of "$case_dir"); [[ -L $stage/current ]] && { t=$(readlink "$stage/current"); rm -f -- "$stage/current"; cp -a -- "$stage/$t" "$stage/current"; }
+stage=$(stage_of "$case_dir")
+[[ -L $stage/current ]] && {
+	t=$(readlink "$stage/current")
+	rm -f -- "$stage/current"
+	cp -a -- "$stage/$t" "$stage/current"
+}
 : >"$case_dir/state/log"
-run_sh "$case_dir" bash --host all
+# Model a host that reports the same directory under a different spelling.
+run_sh "$case_dir/." bash --host all
 assert_status "$(cat "$case_dir/status")" 0 'second all install'
 log_has "$case_dir" 'claude plugin marketplace update' || fail 'rerun did not update Claude'
 log_lacks "$case_dir" 'claude plugin marketplace add'
@@ -71,7 +74,7 @@ log_lacks "$case_dir" 'codex plugin marketplace remove'
 assert_eq "$(count_name "$case_dir/state/grok.json" agent-practice-intake)" 1 'grok entries after rerun'
 assert_eq "$(count_name "$case_dir/state/agy.json" agent-practice-intake)" 1 'agy entries after rerun'
 assert_eq "$(count_name "$case_dir/state/agy.json" other-plugin)" 1 'foreign agy after rerun'
-versions=$(find "$(stage_of "$case_dir")/versions" -mindepth 1 -maxdepth 1 -type d | wc -l)
+versions=$(version_dirs "$case_dir" | wc -l)
 versions=${versions//[[:space:]]/}
 assert_eq "$versions" 1 'version directories after rerun'
 first_path=$(jq -r '.[] | select(.name=="agent-practice-intake-local") | .path' "$case_dir/state/claude-market.json")
@@ -156,11 +159,7 @@ if [[ -n $real_agy ]]; then
 	run_sh "$case_dir" bash --host claude
 	assert_status "$(cat "$case_dir/status")" 0 'install before real agy validate'
 	plugin=$(stage_of "$case_dir")/current/plugin
-	if "$real_agy" plugin validate --strict "$plugin" >"$case_dir/agy-out" 2>&1; then
-		status=0
-	else
-		status=$?
-	fi
+	run_captured "$case_dir" "$real_agy" plugin validate --strict "$plugin"
 	assert_status "$status" 0 'agy plugin validate --strict'
 else
 	printf 'test_install: agy is not on PATH; skipped strict validation\n'
