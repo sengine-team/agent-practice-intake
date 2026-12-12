@@ -8,11 +8,15 @@ py := "uv run --no-project --with jsonschema --with pyyaml"
 default:
     @just --list --unsorted
 
+# Wait for host CPU load when wait-for-cpu is on PATH.
+_wait-cpu:
+    @if command -v wait-for-cpu >/dev/null 2>&1; then wait-for-cpu; fi
+
 # Run every repository check.
-check: check-plugin check-work-graphs test-work-graphs lint docs agent-practice-sprawl test-install
+check: _wait-cpu check-plugin check-work-graphs test-work-graphs lint docs agent-practice-sprawl test-install
 
 # Full CI gate.
-ci: check
+ci: _wait-cpu check
 
 # Register host plugins. Forwards every argument to ./install.sh.
 install *args:
