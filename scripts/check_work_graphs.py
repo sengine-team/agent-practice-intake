@@ -34,7 +34,7 @@ def main() -> int:
     seen: dict[str, str] = {}
     checked = 0
     for path in sources:
-        rel = path.relative_to(ROOT)
+        rel = path.relative_to(ROOT).as_posix()
         found = Scan(rel, everywhere=path == REFERENCE).run(path)
         errors += found.errors
         for line, text in found.blocks:

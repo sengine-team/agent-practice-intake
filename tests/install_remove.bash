@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
-# Sourced by tests/test_install.bash after tests/lib/install_harness.bash.
 # shellcheck disable=SC2154 # case_dir comes from the harness.
 set -euo pipefail
 

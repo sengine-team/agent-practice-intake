@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
-# Shared fixtures for install.sh checks. Sourced by tests/test_install.bash.
 # shellcheck disable=SC2034 # real_agy, dash_bin, just_bin, and tools are read by the case files.
 set -euo pipefail
 
@@ -22,11 +21,10 @@ fail() {
 	exit 1
 }
 
-# Prefer a real just binary. The mise shim fails when PATH is only the test tools.
 if type -ap just >/dev/null; then
 	while IFS= read -r candidate; do
 		resolved=$(readlink -f -- "$candidate") || fail "cannot resolve $candidate"
-		case $resolved in */mise) continue ;; esac
+		case $resolved in */mise) continue ;; esac # mise shim fails when PATH is only test tools
 		just_bin=$candidate
 		break
 	done < <(type -ap just)
@@ -34,7 +32,7 @@ fi
 
 tools=$tmp/tools
 mkdir -p -- "$tools"
-for cmd in sh bash dirname jq flock sha256sum find sort mktemp cp mv ln rm mkdir cat chmod awk grep sed env; do
+for cmd in sh bash dirname jq find sort mktemp cp mv ln rm mkdir cat chmod awk grep sed env sleep; do
 	if [[ -x /usr/bin/$cmd ]]; then
 		bin=/usr/bin/$cmd
 	elif [[ -x /bin/$cmd ]]; then
@@ -44,6 +42,9 @@ for cmd in sh bash dirname jq flock sha256sum find sort mktemp cp mv ln rm mkdir
 	fi
 	ln -s -- "$bin" "$tools/$cmd"
 done
+bin=$(command -v sha256sum || command -v shasum) || fail 'missing sha256sum or shasum'
+ln -s -- "$bin" "$tools/${bin##*/}"
+if bin=$(command -v flock); then ln -s -- "$bin" "$tools/flock"; fi
 
 assert_eq() {
 	local got=$1 want=$2 label=$3
@@ -59,7 +60,6 @@ assert_status() {
 	fi
 }
 
-# write_prelude QUOTED_STATE: bash header, argument log, and jq rewrite helper.
 write_prelude() {
 	local quoted_state=$1
 	cat <<EOF
@@ -71,7 +71,6 @@ jq_save() { local file=\$1; shift; jq "\$@" "\$file" >"\$file.tmp" && mv -f -- "
 EOF
 }
 
-# make_stubs DIR: logging host CLIs whose state lives in DIR/state.
 make_stubs() {
 	local dir=$1 stubs=$1/stubs state=$1/state
 	mkdir -p -- "$stubs" "$state" "$dir/home" "$dir/data"
@@ -288,7 +287,6 @@ EOF
 	chmod +x "$stubs"/*
 }
 
-# run_captured DIR COMMAND...: store combined output and status for one command.
 run_captured() {
 	local dir=$1
 	shift
@@ -300,7 +298,6 @@ run_captured() {
 	printf '%s\n' "$status" >"$dir/status"
 }
 
-# run_sh DIR SHELL [ARGS...]: run install.sh. SHELL is bash, sh, or dash.
 run_sh() {
 	local dir=$1 shell=$2
 	shift 2

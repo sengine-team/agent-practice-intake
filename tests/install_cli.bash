@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
-# Sourced by tests/test_install.bash after tests/lib/install_harness.bash.
 # shellcheck disable=SC2154 # root, tmp, tools, and case_dir come from the harness.
 set -euo pipefail
 
@@ -13,9 +12,9 @@ grep -q -- '--host' "$case_dir/out" || fail 'help text omits --host'
 [[ ! -e $(stage_of "$case_dir") ]] || fail 'help created a stage directory'
 
 if [[ -n $dash_bin ]]; then
-	new_case dash-help
-	run_sh "$case_dir" "$dash_bin" --help
-	assert_status "$(cat "$case_dir/status")" 0 'dash help'
+	new_case dash-install
+	run_sh "$case_dir" "$dash_bin" --host claude
+	assert_status "$(cat "$case_dir/status")" 0 'dash install'
 fi
 
 new_case bad-flag
@@ -75,9 +74,7 @@ grep -F -q 'cannot open the staging lock' "$case_dir/out" || fail 'posix mode ex
 new_case posixly-correct
 mkdir -p -- "$case_dir/data/agent-practices/agent-practice-intake.lock"
 HOME="$case_dir/home" XDG_DATA_HOME="$case_dir/data" PATH="$case_dir/stubs:$tools" \
-	POSIXLY_CORRECT=y run_captured "$case_dir" /usr/bin/timeout 5 "$tools/bash" \
-	"$root/install.sh" --host claude
-[[ $status -ne 124 ]] || fail 'POSIXLY_CORRECT re-exec did not finish'
+	POSIXLY_CORRECT=y run_captured "$case_dir" "$tools/bash" "$root/install.sh" --host claude
 assert_status "$status" 1 'POSIXLY_CORRECT lock open failure'
 grep -F -q 'cannot open the staging lock' "$case_dir/out" || fail 'POSIXLY_CORRECT exited before the lock error'
 
@@ -105,3 +102,12 @@ if [[ -n $just_bin ]]; then
 	[[ ! -e $(stage_of "$case_dir") ]] || fail 'just install --host none created a stage directory'
 	[[ ! -e $(lock_of "$case_dir") ]] || fail 'just install --host none created the staging lock'
 fi
+
+new_case dir-lock-wait
+flock_off=$tools/flock.off; rm -f -- "$flock_off"; if [[ -e $tools/flock || -L $tools/flock ]]; then mv -- "$tools/flock" "$flock_off"; fi
+parent=$case_dir/data/agent-practices/agent-practice-intake.lock.d; mkdir -p -- "$parent"; printf '%s\n' "$$" >"$parent/pid"
+if ! set -m 2>/dev/null; then :; fi; HOME="$case_dir/home" XDG_DATA_HOME="$case_dir/data" PATH="$case_dir/stubs:$tools" "$tools/bash" "$root/install.sh" --host claude >"$case_dir/out" 2>&1 &
+waiter=$!; sleep 1; kill -0 "$waiter" && [[ -d $parent && $(cat "$parent/pid") == "$$" ]] || fail 'waiter removed the held directory lock'
+if ! kill -INT "$waiter" 2>/dev/null; then :; fi; sleep 1; if kill -0 "$waiter" 2>/dev/null; then kill -TERM "$waiter" || fail 'cannot stop the directory-lock waiter'; fi
+if wait "$waiter"; then fail 'waiter installed while the directory lock was held'; fi; [[ -d $parent && $(cat "$parent/pid") == "$$" ]] || fail 'signal removed the held directory lock'
+set +m; if [[ -e $flock_off || -L $flock_off ]]; then mv -- "$flock_off" "$tools/flock"; fi

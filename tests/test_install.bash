@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Behavioral checks for install.sh. Host CLIs are stubs. HOME and XDG state are disposable.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

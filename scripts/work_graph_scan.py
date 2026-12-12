@@ -30,7 +30,7 @@ def closes(match: re.Match[str] | None, marker: str) -> bool:
 class Scan:
     """Walk one Markdown file, collecting YAML fences in scope and problems."""
 
-    rel: Path
+    rel: str
     everywhere: bool
     blocks: list[tuple[int, str]] = field(default_factory=list[tuple[int, str]])
     errors: list[str] = field(default_factory=list[str])
