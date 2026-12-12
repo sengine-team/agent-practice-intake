@@ -24,7 +24,7 @@ log_lacks "$case_dir" 'grok '
 log_lacks "$case_dir" 'agy '
 stage=$(stage_of "$case_dir")
 [[ -f $stage/current/plugin/.claude-plugin/plugin.json ]] || fail 'auto did not stage the plugin'
-[[ -L $stage/current ]] || fail 'current is not a symlink'
+[[ -L $stage/current || -d $stage/current ]] || fail 'current is not a symlink'
 cmp -s "$root/plugin/.claude-plugin/plugin.json" "$stage/current/plugin/.claude-plugin/plugin.json" ||
 	fail 'staged manifest differs'
 
@@ -59,6 +59,7 @@ assert_eq "$(jq -r '[.[] | select(.name=="other-market")] | length' "$case_dir/s
 versions=$(find "$(stage_of "$case_dir")/versions" -mindepth 1 -maxdepth 1 -type d | wc -l)
 versions=${versions//[[:space:]]/}
 assert_eq "$versions" 1 'version directories after first install'
+stage=$(stage_of "$case_dir"); [[ -L $stage/current ]] && { t=$(readlink "$stage/current"); rm -f -- "$stage/current"; cp -a -- "$stage/$t" "$stage/current"; }
 : >"$case_dir/state/log"
 run_sh "$case_dir" bash --host all
 assert_status "$(cat "$case_dir/status")" 0 'second all install'
@@ -148,7 +149,7 @@ assert_status "$(cat "$case_dir/status")" 1 'publish onto an incomplete version'
 grep -F -q 'cannot publish the staged plugin' "$case_dir/out" || fail 'collision did not report publish failure'
 [[ -f $published/sentinel ]] || fail 'collision replaced the existing version directory'
 [[ -z $(find "$published" -name '.work.*' -print) ]] || fail 'collision nested a work directory'
-[[ -z $(find "$(stage_of "$case_dir")" -maxdepth 1 \( -name '.work.*' -o -name '.build.*' -o -name 'current.next.*' \) -print) ]] || fail 'collision left a temp path'
+[[ -z $(find "$(stage_of "$case_dir")" -maxdepth 1 \( -name '.work.*' -o -name '.build.*' -o -name 'current.next.*' -o -name 'current.old.*' \) -print) ]] || fail 'collision left a temp path'
 
 if [[ -n $real_agy ]]; then
 	new_case agy-validate

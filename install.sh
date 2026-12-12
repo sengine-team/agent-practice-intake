@@ -24,6 +24,7 @@ root=
 work_dir=
 build_tmp=
 current_tmp=
+current_old=
 hash_tmp=
 lock_dir=
 hash_cmd=
@@ -82,9 +83,25 @@ cleanup_temps() {
 			fi
 		fi
 	fi
+	if [ -n "${current_old-}" ] && [ -e "$current_old" ]; then
+		if [ -n "${stage_root-}" ] && [ ! -e "$stage_root/current" ]; then
+			if mv -- "$current_old" "$stage_root/current"; then
+				current_old=
+			else
+				printf 'install.sh: cleanup failed: %s\n' "$stage_root/current" >&2
+				if [ "$cleanup_rc" -eq 0 ]; then
+					cleanup_rc=1
+				fi
+			fi
+		fi
+	fi
 	remove_temp "$work_dir"
 	remove_temp "$build_tmp"
 	remove_temp "$current_tmp"
+	if [ -z "${current_old-}" ] || [ ! -e "$current_old" ] ||
+		{ [ -n "${stage_root-}" ] && [ -e "$stage_root/current" ]; }; then
+		remove_temp "$current_old"
+	fi
 	remove_temp "$hash_tmp"
 	remove_temp "$lock_dir"
 	exit "$cleanup_rc"
@@ -534,21 +551,46 @@ publish_version() {
 }
 
 point_current() {
-	current_tmp=$stage_root/current.next.$$
-	ln -s "versions/${version_dir##*/}" "$current_tmp" || die 'cannot create the current symlink'
+	next=$stage_root/current.next.$$
+	if [ -e "$next" ] || [ -L "$next" ]; then
+		die 'cannot create the current symlink'
+	fi
+	ln -s "versions/${version_dir##*/}" "$next" || die 'cannot create the current symlink'
+	current_tmp=$next
 	if [ -L "$stage_root/current" ]; then
 		rm -f -- "$stage_root/current" || die 'cannot publish the current symlink'
+	elif [ -d "$stage_root/current" ] && [ -f "$stage_root/current/plugin/.claude-plugin/plugin.json" ]; then
+		# Git Bash ln -s copies the version directory instead of linking it.
+		old=$stage_root/current.old.$$
+		if [ -e "$old" ] || [ -L "$old" ]; then
+			die 'cannot publish the current symlink'
+		fi
+		mv -- "$stage_root/current" "$old" || die 'cannot publish the current symlink'
+		current_old=$old
 	elif [ -e "$stage_root/current" ]; then
 		die 'cannot publish the current symlink'
 	fi
 	if mv -- "$current_tmp" "$stage_root/current"; then
 		current_tmp=
+		if [ -n "$current_old" ]; then
+			rm -rf -- "$current_old" || die 'cannot publish the current symlink'
+			current_old=
+		fi
 		return 0
 	fi
 	if [ ! -e "$stage_root/current" ] && [ -e "$current_tmp" ]; then
 		if mv -- "$current_tmp" "$stage_root/current"; then
 			current_tmp=
+			if [ -n "$current_old" ]; then
+				rm -rf -- "$current_old" || die 'cannot publish the current symlink'
+				current_old=
+			fi
+			return 0
 		fi
+	fi
+	if [ -n "$current_old" ] && [ ! -e "$stage_root/current" ] && [ -e "$current_old" ]; then
+		mv -- "$current_old" "$stage_root/current" || die 'cannot publish the current symlink'
+		current_old=
 	fi
 	die 'cannot publish the current symlink'
 }
