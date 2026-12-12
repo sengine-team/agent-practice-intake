@@ -18,6 +18,11 @@ check: _wait-cpu check-plugin check-work-graphs test-work-graphs test-intake-cli
 # Full CI gate.
 ci: _wait-cpu check
 
+# Remove local cache and index artifacts. Tracked files and dispatch worktrees stay.
+clean:
+    rm -rf -- .agent-practice-docs .pytest_cache .ruff_cache .complexipy_cache .coverage htmlcov coverage.xml
+    find . \( -name .git -o -name .worktrees \) -prune -o -type d \( -name __pycache__ -o -name .pytest_cache -o -name .ruff_cache -o -name .complexipy_cache -o -name '*.egg-info' \) -exec rm -rf -- {} +
+
 # Register host plugins. Forwards every argument to ./install.sh.
 install *args:
     ./install.sh "$@"
