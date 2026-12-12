@@ -4,15 +4,9 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-real_agy=
+real_agy=$(command -v agy) || real_agy=
+dash_bin=$(command -v dash) || dash_bin=
 just_bin=
-dash_bin=
-if found=$(command -v agy); then
-	real_agy=$found
-fi
-if found=$(command -v dash); then
-	dash_bin=$found
-fi
 tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 
@@ -31,15 +25,15 @@ if type -ap just >/dev/null; then
 fi
 
 put_tool() {
-	local bin=$2; case $bin in /*) ;; *) bin=$(cd -- "$(dirname -- "$bin")" && pwd -P)/${bin##*/} ;; esac
-	printf '#!/bin/sh\nexec %q "$@"\n' "$bin" >"$tools/$1"; chmod +x -- "$tools/$1"
+	local bin=$2
+	case $bin in /*) ;; *) bin=$(cd -- "$(dirname -- "$bin")" && pwd -P)/${bin##*/} ;; esac
+	printf '#!/bin/sh\nexec %q "$@"\n' "$bin" >"$tools/$1"
+	chmod +x "$tools/$1"
 }
 tools=$tmp/tools
 mkdir -p -- "$tools"
 for cmd in sh bash dirname jq find sort mktemp cp mv ln rm mkdir cat chmod awk grep sed env sleep; do
-	bin=; [[ -x /usr/bin/$cmd ]] && bin=/usr/bin/$cmd
-	[[ -n $bin ]] || { [[ -x /bin/$cmd ]] && bin=/bin/$cmd; }
-	[[ -n $bin ]] || bin=$(command -v "$cmd") || fail "missing $cmd"
+	bin=$(PATH="/usr/bin:/bin:$PATH" type -P "$cmd") || fail "missing $cmd"
 	put_tool "$cmd" "$bin"
 done
 bin=$(command -v sha256sum || command -v shasum) || fail 'missing sha256sum or shasum'
@@ -56,7 +50,10 @@ assert_eq() {
 
 assert_status() {
 	local got=$1 want=$2 label=$3
-	[[ $got -eq $want ]] || { cat -- "$case_dir/out" >&2 || :; fail "$label: exit $got, want $want"; }
+	[[ $got -eq $want ]] || {
+		cat -- "$case_dir/out" >&2 || :
+		fail "$label: exit $got, want $want"
+	}
 }
 
 write_prelude() {

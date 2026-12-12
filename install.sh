@@ -674,11 +674,23 @@ take_dir_lock() {
 	done
 }
 
+# Native Windows tools can report C:/... for a Git Bash path such as /c/...
+physical_dir() {
+	CDPATH='' cd -P -- "$1" 2>/dev/null && pwd -P
+}
+
+is_current_version() {
+	[ "$1" = "$version_dir" ] && return 0
+	[ -n "$1" ] && registered_dir=$(physical_dir "$1") || return 1
+	staged_dir=$(physical_dir "$version_dir") || die 'cannot resolve the staged version'
+	[ "$registered_dir" = "$staged_dir" ]
+}
+
 register_claude() {
 	list=$(claude plugin marketplace list --json) || die 'claude plugin marketplace list failed'
 	current=$(printf '%s\n' "$list" | jq -r --arg name "$MARKETPLACE" '[.[] | select(.name == $name) | .path] | first // empty') ||
 		die 'cannot read the Claude marketplace list'
-	if [ "$current" = "$version_dir" ]; then
+	if is_current_version "$current"; then
 		claude plugin marketplace update "$MARKETPLACE" || die 'claude marketplace update failed'
 	else
 		if [ -n "$current" ]; then
@@ -705,7 +717,7 @@ register_codex() {
 	list=$(codex plugin marketplace list --json) || die 'codex plugin marketplace list failed'
 	current=$(printf '%s\n' "$list" | jq -r --arg name "$MARKETPLACE" '[.marketplaces[]? | select(.name == $name) | .root] | first // empty') ||
 		die 'cannot read the Codex marketplace list'
-	if [ "$current" != "$version_dir" ]; then
+	if ! is_current_version "$current"; then
 		if [ -n "$current" ]; then
 			codex plugin marketplace remove "$MARKETPLACE" || die 'codex marketplace remove failed'
 		fi
