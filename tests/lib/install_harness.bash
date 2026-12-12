@@ -32,7 +32,7 @@ fi
 
 put_tool() {
 	local bin=$2; case $bin in /*) ;; *) bin=$(cd -- "$(dirname -- "$bin")" && pwd -P)/${bin##*/} ;; esac
-	printf '#!/bin/sh\nexec %q "$@"\n' "$bin" >"$tools/$1"; chmod +x -- "$tools/$1"
+	printf '#!/bin/sh\nexec %q "$@"\n' "$bin" >"$tools/$1"; chmod +x "$tools/$1"
 }
 tools=$tmp/tools
 mkdir -p -- "$tools"
