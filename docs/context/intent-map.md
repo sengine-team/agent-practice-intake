@@ -5,6 +5,8 @@ last_verified: 2026-12-11
 ---
 # Intake work
 
+- [Sidecar Build path for apps we do not own](../feature-requests/2026-12-12-sidecar-build-path.md)
+- [Sidecar-repo documentation parity across Docs, Builds, and Sprawl](../feature-requests/2026-12-11-sidecar-docs-parity.md)
 - [Cross-platform CI for the 13 public agent-practice repositories](../feature-requests/2026-12-11-cross-platform-ci.md)
 - [Ops overall and division timeline interview](../interviews/2026-12-11-ops-division-timeline.md)
 - [Ops overall and division timeline request, including fleet mix](../feature-requests/2026-12-11-ops-division-timeline.md)
