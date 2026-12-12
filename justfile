@@ -13,7 +13,7 @@ _wait-cpu:
     @if command -v wait-for-cpu >/dev/null 2>&1; then wait-for-cpu; fi
 
 # Run every repository check.
-check: _wait-cpu check-plugin check-work-graphs test-work-graphs lint docs agent-practice-sprawl test-install
+check: _wait-cpu check-plugin check-work-graphs test-work-graphs test-intake-cli lint docs agent-practice-sprawl test-install
 
 # Full CI gate.
 ci: _wait-cpu check
@@ -43,11 +43,15 @@ check-work-graphs:
 test-work-graphs:
     {{ py }} bash tests/test_work_graphs.bash
 
-# Lint, format-check and type-check the Python scripts.
+# Run unit tests for the cross-repo work-graph, scaffolder, and plan-compiler CLI.
+test-intake-cli:
+    PYTHONPATH=plugin/scripts {{ py }} --with pytest pytest tests/intake_cli
+
+# Lint, format-check and type-check the Python scripts and tests.
 lint:
-    uvx ruff check scripts
-    uvx ruff format --check scripts
-    {{ py }} --with types-PyYAML --with types-jsonschema --with basedpyright basedpyright
+    uvx ruff check scripts plugin/scripts tests/intake_cli
+    uvx ruff format --check scripts plugin/scripts tests/intake_cli
+    {{ py }} --with types-PyYAML --with types-jsonschema --with pytest --with basedpyright basedpyright
 
 # Check the documentation graph.
 docs:

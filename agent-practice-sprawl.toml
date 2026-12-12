@@ -1,7 +1,7 @@
 [growth]
 mode = "enforce"
 dup_min_lines = 8
-source = ["scripts/*.py", "plugin/skills/**/*.md", "plugin/skills/**/*.json"]
+source = ["scripts/*.py", "plugin/scripts/**/*.py", "plugin/skills/**/*.md", "plugin/skills/**/*.json"]
 tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
 generated = []
 vendor = []
@@ -40,6 +40,16 @@ paths = ["plugin/skills/**"]
 budget_lines = 244
 reason = "Measured by agent-practice-sprawl on 2026-12-11 with no allowance."
 owns = "Interview, filing, grooming and run-planning instructions agents follow, with the work-graph convention and schema."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "intake-cli"
+paths = ["plugin/scripts/**"]
+tests = ["tests/intake_cli/**"]
+budget_lines = 3450
+reason = "Cross-repo work-graph CLI, deterministic record scaffolder, ADR-0003 plan compiler, and unit tests."
+owns = "Cross-repo work-graph validation/impact/ready/questions, record scaffolding, and ADR-0003 plan compilation."
 capabilities = []
 consumers = []
 

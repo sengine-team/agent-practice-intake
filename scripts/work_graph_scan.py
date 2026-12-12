@@ -1,9 +1,4 @@
-"""Walk one Markdown file and collect YAML fences that are in scope.
-
-A fence counts when the file is the work-graph reference, or when it sits
-inside a heading named "Work graph". An unclosed fence and a Work graph
-section with no YAML block are reported on the scan.
-"""
+"""Walk one Markdown file and collect YAML fences in scope."""
 
 from __future__ import annotations
 
@@ -34,16 +29,13 @@ class Scan:
     everywhere: bool
     blocks: list[tuple[int, str]] = field(default_factory=list[tuple[int, str]])
     errors: list[str] = field(default_factory=list[str])
-    # The open "Work graph" section: heading line, level, YAML blocks seen.
     section: list[int] | None = None
-    # The open fence: marker, language, start line.
     fence: tuple[str, str, int] | None = None
     body: list[str] = field(default_factory=list[str])
 
     def run(self, path: Path) -> Scan:
         """Scan every line of path, then report anything left open."""
-        lines = path.read_text(encoding="utf-8").splitlines()
-        for number, line in enumerate(lines, 1):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             match = FENCE.match(line)
             if self.fence is not None:
                 self.inside_fence(line, match)
@@ -52,8 +44,7 @@ class Scan:
                 if marker.startswith("`") and "`" in info:
                     continue
                 lang = info.split(maxsplit=1)[0].lower() if info.strip() else ""
-                self.fence = (marker, lang, number)
-                self.body = []
+                self.fence, self.body = (marker, lang, number), []
             elif heading := HEADING.match(line):
                 self.at_heading(number, len(heading.group(1)), heading.group(2))
         if self.fence is not None:
@@ -85,6 +76,7 @@ class Scan:
     def end_section(self) -> None:
         """Report a Work graph section that held no YAML block, and close it."""
         if self.section and self.section[2] == 0:
-            line = self.section[0]
-            self.errors.append(f"{self.rel}:{line}: Work graph has no YAML block")
+            self.errors.append(
+                f"{self.rel}:{self.section[0]}: Work graph has no YAML block"
+            )
         self.section = None

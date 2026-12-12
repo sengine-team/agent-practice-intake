@@ -46,6 +46,7 @@ jobs:
         run: |
           uv run --no-project --with jsonschema --with pyyaml python scripts/check_work_graphs.py
           uv run --no-project --with jsonschema --with pyyaml bash tests/test_work_graphs.bash
+          PYTHONPATH=plugin/scripts uv run --no-project --with jsonschema --with pyyaml --with pytest pytest tests/intake_cli
 
       - name: Bash installer tests
         run: bash tests/test_install.bash
