@@ -312,7 +312,7 @@ run_locale() {
 	local dir=$1 locale=$2
 	shift 2
 	HOME="$dir/home" XDG_DATA_HOME="$dir/data" PATH="$dir/stubs:$tools" LC_ALL="$locale" \
-		run_captured "$dir" bash "$root/install.sh" "$@"
+		run_captured "$dir" bash -c '/usr/bin/locale >&2; exec "$@"' bash "$root/install.sh" "$@"
 }
 
 new_case() {
@@ -369,10 +369,10 @@ log_has() {
 }
 
 log_lacks() {
-	local dir=$1 pattern=$2
-	if grep -F -q -e "$pattern" "$dir/state/log"; then
-		fail "$dir log contains $pattern"
-	fi
+	local dir=$1 pattern=$2 status=0
+	grep -F -q -e "$pattern" "$dir/state/log" || status=$?
+	((status != 0)) || fail "$dir log contains $pattern"
+	((status == 1)) || fail "$dir log is not readable (grep exit $status)"
 }
 
 copy_checkout() {

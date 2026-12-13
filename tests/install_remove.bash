@@ -19,6 +19,9 @@ assert_eq "$(jq -r '[.[] | select(.name=="other-market")] | length' "$case_dir/s
 assert_eq "$(count_name "$case_dir/state/grok.json" agent-practice-intake)" 0 'grok after uninstall'
 assert_eq "$(count_name "$case_dir/state/grok.json" other-plugin)" 1 'foreign grok after uninstall'
 assert_eq "$(count_name "$case_dir/state/agy.json" agent-practice-intake)" 0 'agy after uninstall'
+assert_eq "$(count_name "$case_dir/state/agy.json" other-plugin)" 1 'foreign agy after uninstall'
+assert_eq "$(count_name "$case_dir/state/codex-market.json" agent-practice-intake-local)" 0 \
+	'codex marketplace after uninstall'
 assert_eq "$(jq -r '[.[] | select(.pluginId=="other-plugin@other")] | length' "$case_dir/state/codex-plugins.json")" 1 \
 	'foreign codex plugin after uninstall'
 [[ $(cat "$case_dir/data/agent-practices/other-repo/keep.txt") == keep ]] || fail 'uninstall removed another repo'
