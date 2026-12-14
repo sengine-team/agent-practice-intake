@@ -77,6 +77,7 @@ class ActionableItem:
     request_state: str | None
     check: str | None
     blockers: tuple[BlockerDetail, ...] = ()
+    filing_date: str | None = None
 
 
 @dataclass(frozen=True)
@@ -409,6 +410,7 @@ def _to_actionable(
         request_state=req_state,
         check=node.check,
         blockers=blockers,
+        filing_date=node.filing_date,
     )
 
 

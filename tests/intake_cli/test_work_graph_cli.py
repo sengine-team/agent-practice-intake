@@ -6,8 +6,8 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
 
+import pytest
 from intake_cli.cli import main
 from intake_cli.graph_loader import RepoTarget, load_graph
 from intake_cli.graph_ops import (
@@ -16,9 +16,6 @@ from intake_cli.graph_ops import (
     compute_readiness,
     validate_graph,
 )
-
-if TYPE_CHECKING:
-    import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPECTED_IMPACT_COUNT = 3
@@ -274,26 +271,27 @@ def test_impact_traverses_reverse_part_of_and_flags_in_progress(tmp_path: Path) 
     assert missing.missing_seeds == ("alpha:does-not-exist",)
 
 
+@pytest.mark.parametrize("request_state", ["Proposed", "Deferred"])
 def test_ready_classifies_blockers_release_checks_cancelled_and_unknown(
-    tmp_path: Path,
+    tmp_path: Path, request_state: str
 ) -> None:
     """Ready classifies unblocked, release-check, blocked, reassess, and unknown."""
     repo = tmp_path / "ready"
     _write_doc(
         repo,
         "docs/feature-requests/2026-12-12-prop.md",
-        """# Proposed thing
+        f"""# Proposed thing
 
 ## Agent Index
 
-- **Request state:** Proposed (2026-12-12)
+- **Request state:** {request_state} (2026-12-12)
 
 ## Work graph
 
 ```yaml
 - id: r:req-prop
   kind: request
-  links: {}
+  links: {{}}
 - id: r:task-prop
   kind: task
   state: open
@@ -363,9 +361,49 @@ def test_ready_classifies_blockers_release_checks_cancelled_and_unknown(
     assert [i.id for i in report.needs_reassessment] == ["r:task-reassess"]
     assert [i.id for i in report.unknown_readiness] == ["r:task-unknown"]
     assert [i.id for i in report.waiting_acceptance] == ["r:task-prop"]
+    assert report.proposed_requests[0].filing_date == "2026-12-12"
+    assert report.waiting_acceptance[0].filing_date is None
 
     with_prop = compute_readiness(graph, include_proposed=True)
     assert "r:task-prop" in [i.id for i in with_prop.ready]
+
+
+@pytest.mark.parametrize(
+    ("metadata", "fixture"),
+    [
+        ('Created: "2026-11-30" # original filing', "ready-dated.json"),
+        ("last_verified: 2026-12-13", "ready-undated.json"),
+        ("created: 2026-02-29", "ready-undated.json"),
+    ],
+)
+def test_ready_json_matches_filing_date_fixture(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], metadata: str, fixture: str
+) -> None:
+    """Ready JSON preserves Proposed classification with or without a valid date."""
+    _write_doc(
+        tmp_path,
+        "docs/request.md",
+        f"""---
+{metadata}
+---
+# Sample request
+
+## Agent Index
+- **Request state:** Proposed (2026-12-13)
+
+## Work graph
+```yaml
+- id: sample:req-backlog
+  kind: request
+  links: {{}}
+```
+""",
+    )
+    assert main(["ready", "--repo", f"sample={tmp_path}", "--json"]) == 0
+    expected = Path(__file__).with_name("fixtures") / fixture
+    assert json.loads(capsys.readouterr().out) == json.loads(
+        expected.read_text(encoding="utf-8")
+    )
 
 
 def test_questions_groups_by_route_and_tracks_blocked_nodes(tmp_path: Path) -> None:

@@ -1,0 +1,11 @@
+{
+  "ready": [], "ready_pending_release_check": [], "blocked": [],
+  "needs_reassessment": [], "unknown_readiness": [], "waiting_acceptance": [],
+  "in_progress": [], "ready_requests": [],
+  "proposed_requests": [{
+    "id": "sample:req-backlog", "kind": "request", "location": "sample:docs/request.md:10",
+    "doc_title": "Sample request", "state": null, "request_state": "Proposed (2026-12-13)",
+    "check": null, "blockers": []
+  }],
+  "blocked_requests": []
+}

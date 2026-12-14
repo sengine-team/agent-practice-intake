@@ -110,6 +110,9 @@ def test_scaffold_interview_and_feature_request_sync_and_validate(
     graph = load_graph([RepoTarget("demo-app", repo)])
     assert validate_graph(graph) == []
     assert set(graph.nodes) == {"demo-app:obs-fast-search", "demo-app:req-fast-search"}
+    req.record_path.rename(req.record_path.with_name("2026-12-13-fast-search.md"))
+    graph = load_graph([RepoTarget("demo-app", repo)])
+    assert graph.nodes["demo-app:req-fast-search"].filing_date == "2026-12-12"
 
 
 def test_scaffold_dry_run_and_validation_errors(tmp_path: Path) -> None:
