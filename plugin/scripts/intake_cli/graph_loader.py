@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, TypeGuard, cast
 
@@ -51,6 +52,10 @@ _FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 _REQUEST_STATE_RE = re.compile(
     r"^\s*-\s+\*\*Request state:\*\*\s*(.+?)\s*$", re.IGNORECASE
 )
+_CREATED_RE = re.compile(r"^created:\s*(.*)$", re.IGNORECASE)
+_DATE_CAPTURE = r"(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})"
+_CREATED_DATE_RE = re.compile(rf"""^(['"]?){_DATE_CAPTURE}\1(?:\s+#.*)?\s*$""")
+_DATED_FILENAME_RE = re.compile(rf"^{_DATE_CAPTURE}-")
 _YAML_LANGS = frozenset({"yaml", "yml"})
 _FAMILY_PARTS = 2
 
@@ -111,6 +116,7 @@ class GraphNode:
     question: QuestionInfo | None = None
     doc_title: str = ""
     request_state: str | None = None
+    filing_date: str | None = None
 
     @property
     def location(self) -> str:
@@ -143,6 +149,7 @@ class _DocScan:
     request_state: str | None
     blocks: tuple[tuple[int, str], ...]
     errors: tuple[str, ...]
+    filing_date: str | None
 
 
 @dataclass(frozen=True)
@@ -168,6 +175,7 @@ class _MarkdownScanner:
     wg_blocks: int = 0
     in_agent_index: bool = False
     in_frontmatter: bool = False
+    created: str | None = None
 
     def _close_wg(self) -> None:
         if self.wg_heading is not None and self.wg_blocks == 0:
@@ -201,13 +209,18 @@ class _MarkdownScanner:
             self.wg_blocks = 0
         self.in_agent_index = normalized == "agent index"
 
+    def _handle_frontmatter(self, line: str) -> None:
+        if line.strip() in {"---", "..."}:
+            self.in_frontmatter = False
+        elif self.created is None and (created := _CREATED_RE.match(line)):
+            self.created = created.group(1)
+
     def _process_line(self, lineno: int, line: str) -> None:
         if lineno == 1 and line.strip() == "---":
             self.in_frontmatter = True
             return
         if self.in_frontmatter:
-            if line.strip() in {"---", "..."}:
-                self.in_frontmatter = False
+            self._handle_frontmatter(line)
             return
         if self.open_fence is not None:
             self._handle_fence_line(line)
@@ -242,9 +255,25 @@ class _MarkdownScanner:
                 f"{self.label}:{self.open_fence[2]}: fence is never closed"
             )
         self._close_wg()
-        return _DocScan(
-            self.title, self.request_state, tuple(self.blocks), tuple(self.errors)
+        date_match = (
+            _DATED_FILENAME_RE.match(path.name)
+            if self.created is None
+            else _CREATED_DATE_RE.fullmatch(self.created)
         )
+        return _DocScan(
+            self.title,
+            self.request_state,
+            tuple(self.blocks),
+            tuple(self.errors),
+            _iso_date(date_match["date"]) if date_match else None,
+        )
+
+
+def _iso_date(value: str) -> str | None:
+    try:
+        return date.fromisoformat(value).isoformat()
+    except ValueError:
+        return None
 
 
 def _fence_closes(line: str, marker: str) -> bool:
@@ -345,6 +374,7 @@ def _parse_node(raw: dict[str, object], source: _BlockSource) -> GraphNode | Non
         question=_parse_question(raw.get("question")),
         doc_title=source.doc_scan.title,
         request_state=source.doc_scan.request_state,
+        filing_date=source.doc_scan.filing_date if kind_raw == "request" else None,
     )
 
 

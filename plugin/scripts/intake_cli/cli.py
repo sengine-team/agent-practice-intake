@@ -238,7 +238,12 @@ def _cmd_ready(args: argparse.Namespace) -> int:
         return 1
     report = compute_readiness(graph, include_proposed=args.include_proposed)
     if args.as_json:
-        print(json.dumps(asdict(report), indent=2))
+        payload = asdict(report)
+        for items in payload.values():
+            for item in items:
+                if item["filing_date"] is None:
+                    del item["filing_date"]
+        print(json.dumps(payload, indent=2))
     else:
         _print_ready(report)
     return 0
