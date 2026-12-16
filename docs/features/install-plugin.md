@@ -36,3 +36,5 @@ From the checkout, run `./install.sh` or `just install`. Add `--host`, `--dry-ru
 ## Gotchas
 
 `--host auto` installs only for host CLIs that are on `PATH`. `--host all` fails when any of the four is missing. A positional host name still works and prints a deprecation warning. Exit 2 means a bad argument. Exit 1 means a failed step or a missing required host.
+
+On a rerun, Claude Code and Codex reuse the marketplace registration when its path resolves to the same staged version directory. This includes equivalent Windows and Git Bash spellings such as `C:/...` and `/c/...`. During uninstall, the installer retains staged files if another supported host is on `PATH` and was outside the selected set.
