@@ -7,6 +7,8 @@ import shlex
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from intake_loop import LoopContract, loop_suffix, merge_loops, missing_recovery
+
 from intake_cli.graph_ops import (
     CANCELLED_REQUEST_STATES,
     CLOSED_REQUEST_STATES,
@@ -363,6 +365,7 @@ def _render_markdown(
         lines.append(
             f"- `{unit.unit_id}` -> `{unit.graph_id}` ({unit.location}); "
             f"governed_by: {gov}; acceptance: {unit.prose_check}{rel}"
+            f"{loop_suffix(_resolved_loop(graph, graph.nodes.get(unit.graph_id)))}"
         )
 
     lines.extend(["", "## Parked and blocked", ""])
@@ -470,6 +473,22 @@ def _prune_blocked(
                 changed = True
 
 
+def _resolved_loop(graph: LoadedGraph, node: GraphNode | None) -> LoopContract | None:
+    """Nearest Loop contract wins per field, then parent requests fill gaps."""
+    if node is None:
+        return None
+    seen: set[str] = set()
+    loops: list[LoopContract] = []
+    curr: GraphNode | None = node
+    while curr is not None and curr.id not in seen:
+        seen.add(curr.id)
+        if curr.loop is not None:
+            loops.append(curr.loop)
+        parent_id = curr.links.part_of
+        curr = graph.nodes.get(parent_id) if parent_id is not None else None
+    return merge_loops(loops)
+
+
 def _compile_one_unit(
     graph: LoadedGraph,
     node: GraphNode,
@@ -478,6 +497,10 @@ def _compile_one_unit(
 ) -> CompiledUnit:
     graph_to_unit, skeleton_id, cfg = ctx
     mode, rev = mode_rev
+    loop = _resolved_loop(graph, node)
+    if missing_recovery(rev, loop):
+        msg = f"{node.id} irreversibility {rev} requires recovery text"
+        raise PlanCompileError(msg)
     tier = (
         "T2-light"
         if mode == "research"

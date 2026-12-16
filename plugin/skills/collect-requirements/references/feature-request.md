@@ -63,6 +63,16 @@ commands, docs, UI, templates, or workflow changes if known.>
 2. <Concrete, testable outcome.>
 3. <Concrete, testable outcome.>
 
+## Loop contract
+
+- **Outcome signal:** <observable result the loop compares after the change>
+- **Proxy:** <stand-in the loop measures, and how it tracks the outcome; or direct>
+- **Proxy-break check:** <observation that shows the proxy no longer tracks the outcome>
+- **Tolerance:** <optional allowed change during a trial>
+- **Observe window:** <optional how long to watch the signal>
+- **Pause on:** <optional condition that stops the trial>
+- **Recovery:** <optional how to restore the prior state and reconcile launched effects>
+
 ## Non-goals
 
 - <Tempting adjacent work that this request should not include.>

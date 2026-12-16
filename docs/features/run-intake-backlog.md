@@ -1,7 +1,7 @@
 ---
 Kind: feature
 Status: draft
-Last verified: 2026-12-11
+Last verified: 2026-12-15
 Actors: [human, llm]
 Surfaces: [skill, cli]
 ---
@@ -14,7 +14,7 @@ An owner authorizes a duration and scope. The routing agent turns the project ba
 
 - **Kind:** feature
 - **Status:** draft
-- **Last verified:** 2026-12-11
+- **Last verified:** 2026-12-15
 - **Read when:** Driving, reproducing, or verifying external behavior for Run Intake Backlog.
 
 ## Sub-features
@@ -29,7 +29,7 @@ Ask the project session in route or plan mode to use `run-intake-backlog`. Suppl
 ## Driving it
 
 1. Allow 15 minutes and one worker for read-only investigation of the Proposed bookmark request. Ask for a plan preview only.
-2. Inspect `## Run policy` for backlog paths, Proposed research policy, reversibility ceiling, worker limit and hard stops. In `## Units`, expect a research unit with its graph ID, paths, dependencies, tier, mode, irreversibility and check. Park the build.
+2. Inspect `## Run policy` for backlog paths, Proposed research policy, reversibility ceiling, worker limit and hard stops. In `## Units`, expect a research unit with its graph ID, paths, dependencies, tier, mode, irreversibility and check. Park the build. On `## Unit mapping`, expect any filled outcome signal, proxy, proxy-break check, tolerance, observe window, pause condition, and recovery. A unit at irreversibility 2 or higher needs recovery text.
 3. For an authorized live run, verify its base contains the intake revision and tools. Use `agent-ops start <duration> "<goal>" --plan <plan.md> --tick` once. Inspect status, release evidence and owner answers after integration.
 
 ## Gotchas

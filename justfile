@@ -48,14 +48,14 @@ check-work-graphs:
 test-work-graphs:
     {{ py }} bash tests/test_work_graphs.bash
 
-# Run unit tests for the cross-repo work-graph, scaffolder, and plan-compiler CLI.
+# Run unit tests for the cross-repo work-graph, scaffolder, plan compiler, and loop pass.
 test-intake-cli:
-    PYTHONPATH=plugin/scripts {{ py }} --with pytest pytest tests/intake_cli
+    PYTHONPATH=plugin/scripts {{ py }} --with pytest pytest tests/intake_cli tests/intake_loop
 
 # Lint, format-check and type-check the Python scripts and tests.
 lint:
-    uvx ruff check scripts plugin/scripts tests/intake_cli
-    uvx ruff format --check scripts plugin/scripts tests/intake_cli
+    uvx ruff check scripts plugin/scripts tests/intake_cli tests/intake_loop
+    uvx ruff format --check scripts plugin/scripts tests/intake_cli tests/intake_loop
     {{ py }} --with types-PyYAML --with types-jsonschema --with pytest --with basedpyright basedpyright
 
 # Check the documentation graph.

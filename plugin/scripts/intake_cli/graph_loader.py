@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal, TypeGuard, cast
 
 import yaml
+from intake_loop import LoopContract, contract_from_lines
 from jsonschema import Draft202012Validator
 
 if TYPE_CHECKING:
@@ -117,6 +118,7 @@ class GraphNode:
     doc_title: str = ""
     request_state: str | None = None
     filing_date: str | None = None
+    loop: LoopContract | None = None
 
     @property
     def location(self) -> str:
@@ -150,6 +152,7 @@ class _DocScan:
     blocks: tuple[tuple[int, str], ...]
     errors: tuple[str, ...]
     filing_date: str | None
+    loop: LoopContract | None = None
 
 
 @dataclass(frozen=True)
@@ -176,6 +179,17 @@ class _MarkdownScanner:
     in_agent_index: bool = False
     in_frontmatter: bool = False
     created: str | None = None
+    in_loop: bool = False
+    loop_lines: list[str] = field(default_factory=list[str])
+    loop: LoopContract | None = None
+
+    def _close_loop(self) -> None:
+        if self.in_loop and self.loop is None:
+            parsed = contract_from_lines(self.loop_lines)
+            if parsed is not None:
+                self.loop = parsed
+        self.in_loop = False
+        self.loop_lines = []
 
     def _close_wg(self) -> None:
         if self.wg_heading is not None and self.wg_blocks == 0:
@@ -199,6 +213,7 @@ class _MarkdownScanner:
                 self.wg_blocks += 1
 
     def _handle_heading(self, lineno: int, level: int, heading_text: str) -> None:
+        self._close_loop()
         if level == 1 and not self.title:
             self.title = heading_text
         if self.wg_heading is not None and level <= self.wg_heading[1]:
@@ -208,6 +223,8 @@ class _MarkdownScanner:
             self.wg_heading = (lineno, level)
             self.wg_blocks = 0
         self.in_agent_index = normalized == "agent index"
+        if normalized == "loop contract":
+            self.in_loop = True
 
     def _handle_frontmatter(self, line: str) -> None:
         if line.strip() in {"---", "..."}:
@@ -239,6 +256,9 @@ class _MarkdownScanner:
                 lineno, len(heading.group(1)), heading.group(2).strip()
             )
             return
+        if self.in_loop:
+            self.loop_lines.append(line)
+            return
         if self.in_agent_index and self.request_state is None:
             state_match = _REQUEST_STATE_RE.match(line)
             if state_match is not None:
@@ -246,15 +266,15 @@ class _MarkdownScanner:
 
     def scan(self, path: Path) -> _DocScan:
         """Scan one Markdown file and return extracted YAML blocks and metadata."""
-        for lineno, line in enumerate(
-            path.read_text(encoding="utf-8").splitlines(), start=1
-        ):
+        text = path.read_text(encoding="utf-8")
+        for lineno, line in enumerate(text.splitlines(), start=1):
             self._process_line(lineno, line)
         if self.open_fence is not None:
             self.errors.append(
                 f"{self.label}:{self.open_fence[2]}: fence is never closed"
             )
         self._close_wg()
+        self._close_loop()
         date_match = (
             _DATED_FILENAME_RE.match(path.name)
             if self.created is None
@@ -266,6 +286,7 @@ class _MarkdownScanner:
             tuple(self.blocks),
             tuple(self.errors),
             _iso_date(date_match["date"]) if date_match else None,
+            self.loop,
         )
 
 
@@ -375,6 +396,7 @@ def _parse_node(raw: dict[str, object], source: _BlockSource) -> GraphNode | Non
         doc_title=source.doc_scan.title,
         request_state=source.doc_scan.request_state,
         filing_date=source.doc_scan.filing_date if kind_raw == "request" else None,
+        loop=source.doc_scan.loop,
     )
 
 

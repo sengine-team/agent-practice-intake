@@ -6,6 +6,8 @@ from collections import deque
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from intake_loop import StaleRequest
+
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
@@ -568,3 +570,39 @@ def collect_questions(
         agent_investigates=tuple(groups["agent_investigates"]),
         answered=tuple(groups["answered"]),
     )
+
+
+def _is_open_request(node: GraphNode) -> bool:
+    return (
+        node.kind == "request"
+        and request_state_token(node.request_state) not in CLOSED_REQUEST_STATES
+    )
+
+
+def _request_in_progress(graph: LoadedGraph, request_id: str) -> bool:
+    return any(
+        node.kind == "task"
+        and node.state == "in_progress"
+        and node.links.part_of == request_id
+        for node in graph.nodes.values()
+    )
+
+
+def _stale_request(graph: LoadedGraph, node: GraphNode) -> StaleRequest:
+    loop = node.loop
+    return StaleRequest(
+        id=node.id,
+        location=node.location,
+        filing_date=node.filing_date,
+        request_state=node.request_state,
+        outcome_signal=None if loop is None else loop.outcome_signal,
+        originates_from=node.links.originates_from,
+        part_of=node.links.part_of,
+        in_progress=_request_in_progress(graph, node.id),
+    )
+
+
+def stale_requests(graph: LoadedGraph) -> tuple[StaleRequest, ...]:
+    """Return open requests as plain stale-pass records."""
+    opens = tuple(node for node in graph.nodes.values() if _is_open_request(node))
+    return tuple(_stale_request(graph, node) for node in opens)
