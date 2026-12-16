@@ -12,7 +12,7 @@ Follow a request from the owner's first observation to a bounded work plan.
 | [Capture a request](collect-requirements.md) | Save feedback and return a linked proposal. | human, llm | skill |
 | [Update work after a correction](groom-backlog.md) | Trace the change and reassess readiness. | human, llm | skill |
 | [Plan and dispatch a bounded run](run-intake-backlog.md) | Prepare work units and start an authorized run. | human, llm | skill, cli |
-| [Verify request templates and work graphs](verify-records.md) | Check the shipped template and graph records. | human, llm | cli |
+| [Verify request templates and work graphs](verify-records.md) | Check the shipped template, inspect linked work, scaffold records, or preview a plan. | human, llm | cli |
 | [Install the plugin for host agents](install-plugin.md) | Register or remove the plugin with one command. | human, llm | cli |
 
 ## Coverage

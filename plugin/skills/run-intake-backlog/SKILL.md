@@ -5,15 +5,16 @@ description: Turn an authorized project backlog into a bounded unattended Agent 
 
 # Run a project backlog
 
-Use the project session in `route` / `plan` mode. Read `collect-requirements`' graph convention, `groom-backlog`, and the installed `declare-run` and `orchestrate-run` skills. Declare the requested duration once (`agent-ops start <duration> "<goal>"`) and record run ID, checkout, branch, and revision.
+Use the project session in `route` / `plan` mode. Read `collect-requirements`' graph convention, `groom-backlog`, and the installed `declare-run` and `orchestrate-run` skills. Record the run ID, checkout, branch, and revision when starting the run.
 
-Use the bundled deterministic CLI (`CLI="uv run --no-project --with jsonschema --with pyyaml python ../../scripts/intake-cli"`, or `python scripts/check_work_graphs.py` from the Intake repo) instead of manually parsing work graphs and hand-building `## Units` tables:
+For the `$CLI` examples, run `uv run --no-project --with jsonschema --with pyyaml python <wrapper>` with the absolute path to `scripts/intake-cli` in this skill's plugin directory. From the Intake checkout the wrapper is `plugin/scripts/intake-cli`. Pass the same authorized repo scope to graph inspection and plan compilation.
 
 1. **Inspect graph state deterministically:**
    - Run `$CLI validate --repo <dir>` (or `--family`) to verify zero schema errors, duplicate IDs, dangling links, or cycles.
    - Run `$CLI ready --repo <dir>` and `$CLI questions --repo <dir>` to classify ready, blocked, and `Proposed` work plus open `human_decides`, `assume_pending_override`, and `agent_investigates` items. Show open human decisions one at a time and leave them answerable during the run. A `Proposed` feature needs an owner acceptance decision before `build`; separately authorized investigation may proceed as read-only `research`.
 2. **Compile an ADR-0003-ready plan (`## Run policy` + `## Units`):**
-   - Run `$CLI compile-plan --repo <dir> --title "<goal>" --backlog-paths "docs/feature-requests, docs/interviews" --max-workers <N> --allow-proposed-up-to-rev <none|0..5> --default-check "<cmd>" --out <plan.md>` (add `--include-intake-skeleton` when no groomed backlog exists yet for "intake for intake", `--no-proposed-research` to park `Proposed` items, and `--module-map` / `--check-map` / `--rev-map` / `--only` for per-node overrides).
+   - Run `$CLI compile-plan --repo <dir> --title "<goal>" --backlog-paths "docs/feature-requests, docs/interviews" --max-workers <N> --allow-proposed-up-to-rev none --default-check "<cmd>" --out <plan.md>`. Add `--include-intake-skeleton` when no groomed backlog exists. Use `--no-proposed-research` to disable research units.
+   - Omit `--out` to preview Markdown on stdout. Use `none` for the Proposed build ceiling unless the run policy explicitly authorizes a numeric ceiling. Provide overrides as `--module-map ID=MODULES`, `--check-map 'ID=COMMAND'`, and `--rev-map ID=LEVEL`. Repeat `--only ID` to select nodes.
    - The compiler deterministically emits `## Run policy` (`backlog_paths`, `allow_proposed_research`, `allow_proposed_up_to_rev`, `max_workers`, `hard_stops`), a topologically sorted 9-column `## Units` table (`id | title | modules | depends_on | skeleton | check | tier | mode | irreversibility`), `## Unit mapping` (graph IDs, governing criteria, acceptance checks), `## Parked and blocked`, and `## Open questions`.
    - Review the compiled plan and refine `modules`, `check`, `tier`, `mode` (`build` for `Accepted`, `research` for `Proposed`/investigations, `intake` for backlog grooming, `review` for pre-merge parity checks), and `irreversibility` (`0..5`; escalate `>= 3` via `consult`). Keep manual acceptance open.
 3. **Verify base & dispatch:**

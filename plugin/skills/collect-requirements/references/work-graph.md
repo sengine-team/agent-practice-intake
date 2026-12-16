@@ -28,6 +28,8 @@ Check IDs for uniqueness across the relevant repos. Resolve every link. Search e
 
 Add structure to records created or affected by the current work. Keep old documents readable and locate unlinked candidates by searching their wording and implementation references. If the evidence is incomplete, record a question. Create a direct blocker only after identifying a check that actually depends on it.
 
+For request filing dates, use a valid `created: YYYY-MM-DD` in the record's frontmatter. `intake-cli ready --json` reports this as `filing_date` on request rows. When `created` is absent, the CLI tries the filename's `YYYY-MM-DD-` prefix. An invalid `created` value prevents that fallback. Task rows and requests without a valid date omit the key. Keep the date out of the Work graph block.
+
 ## Questions and decisions
 
 Give each distinct unresolved question one stable ID. Store it with its source. Link the observations in originates_from and the affected records in question.affects. Reuse that ID in readbacks. Affected work can continue unless a task explicitly names the question in blocked_by with a release check.

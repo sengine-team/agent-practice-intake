@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-12-11
+last_verified: 2026-12-16
 ---
 # Agent Practice Intake
 
@@ -37,4 +37,19 @@ The installer does not create per-repo interview files. Add `docs/interviews/`, 
 - [Feature request format](docs/feature-requests/README.md) · [Work graph fields and example](plugin/skills/collect-requirements/references/work-graph.md)
 - [From owner feedback to delivered work](docs/process/intake-to-delivery.md)
 
-Run `just check` to verify a change. `just` lists the narrower checks.
+## Intake CLI
+
+Run the bundled CLI from this checkout with `uv`. From another project, use the absolute path to the wrapper in the Intake checkout or staged plugin.
+
+```sh
+uv run --no-project --with jsonschema --with pyyaml python plugin/scripts/intake-cli validate --repo . --allow-external
+uv run --no-project --with jsonschema --with pyyaml python plugin/scripts/intake-cli ready --repo . --json
+```
+
+The CLI validates linked records, traces changes, reports readiness and open questions, scaffolds records, and previews backlog plans. See the [CLI and verification reference](docs/features/verify-records.md) for repo selection, optional filing dates in JSON, and examples for each command.
+
+## Repository checks
+
+Run `just check` or `just ci` for the full local gate. Both wait for host CPU capacity when `wait-for-cpu` is on `PATH`. GitHub CI runs the graph checker, graph and CLI tests, and stub installer tests on Ubuntu, macOS, and Windows Git Bash. See [repository verification](docs/features/verify-records.md).
+
+Run `just clean` to remove local index, test, lint, coverage, and Python cache artifacts. Tracked files, Git metadata, and dispatch worktrees stay in place. Run `just docs` to rebuild and check the documentation index. `just` lists the other recipes.
