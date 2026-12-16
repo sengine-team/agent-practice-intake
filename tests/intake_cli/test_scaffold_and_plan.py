@@ -100,6 +100,10 @@ def test_scaffold_interview_and_feature_request_sync_and_validate(
     assert "last_verified: 2026-12-12" in text
     assert "- **Last verified:** 2026-12-12" in text
     assert "- **Request state:** Proposed" in text
+    assert "## Loop contract" in text
+    assert "- **Outcome signal:**" in text
+    assert "- **Proxy-break check:**" in text
+    assert "- **Recovery:**" in text
     assert "[Source interview](../interviews/2026-12-12-fast-search.md)" in text
 
     intent_text = intent.read_text(encoding="utf-8")
@@ -280,6 +284,10 @@ def test_compile_plan_emits_valid_adr0003_table_and_ordering(tmp_path: Path) -> 
 ## Agent Index
 
 - **Request state:** Accepted (2026-12-12)
+
+## Loop contract
+
+- **Recovery:** Restore the prior parser and drop queued jobs.
 
 ## Work graph
 

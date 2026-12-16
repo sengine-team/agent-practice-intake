@@ -44,10 +44,20 @@ capabilities = []
 consumers = []
 
 [[module]]
+name = "intake-loop"
+paths = ["plugin/scripts/intake_loop/**"]
+tests = ["tests/intake_loop/**"]
+budget_lines = 692
+reason = "Loop-contract parsing, recovery text, and stale close or merge proposals split out of intake-cli to stay under the source-line ceiling."
+owns = "Loop-contract fields, recovery text on irreversible units, and stale close or merge proposals."
+capabilities = []
+consumers = ["intake-cli"]
+
+[[module]]
 name = "intake-cli"
 paths = ["plugin/scripts/**"]
 tests = ["tests/intake_cli/**"]
-budget_lines = 3450
+budget_lines = 3535
 reason = "Cross-repo work-graph CLI, deterministic record scaffolder, ADR-0003 plan compiler, and unit tests."
 owns = "Cross-repo work-graph validation/impact/ready/questions, record scaffolding, and ADR-0003 plan compilation."
 capabilities = []

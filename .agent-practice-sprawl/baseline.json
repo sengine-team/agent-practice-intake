@@ -1,5 +1,6 @@
 {
   "graph_rule": 1,
+  "identity_origin": "e88096de5f5f19b5c69d35282c881b00461806c5",
   "sections": {
     "arch-api-break": {},
     "arch-dead-code": {},
@@ -14,7 +15,14 @@
     "boundary-edges": {},
     "boundary-edges-full": {},
     "clones": {},
-    "edges": {},
+    "edges": {
+      "intake-cli -> intake-loop : plugin/scripts/intake_loop/__init__.py": {
+        "accepted": "2026-12-16",
+        "expires": "2027-03-16",
+        "reason": "Approved intake-cli -> intake-loop edge for Loop Engineering P6+P9 (b-20261216-0349-8314)",
+        "value": 1
+      }
+    },
     "exceptions": {},
     "fork-or-upstream": {},
     "functions": {},

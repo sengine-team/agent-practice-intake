@@ -1,5 +1,5 @@
 {
-  "include": ["scripts", "plugin/scripts", "tests/intake_cli"],
+  "include": ["scripts", "plugin/scripts", "tests/intake_cli", "tests/intake_loop"],
   "extraPaths": ["plugin/scripts"],
   "typeCheckingMode": "strict"
 }

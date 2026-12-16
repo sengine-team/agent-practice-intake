@@ -10,6 +10,8 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from intake_loop import add_stale_parser, run_stale_cli
+
 from intake_cli.graph_loader import LoadedGraph, load_graph, resolve_repos
 from intake_cli.graph_ops import (
     ActionableItem,
@@ -20,6 +22,7 @@ from intake_cli.graph_ops import (
     analyze_impact,
     collect_questions,
     compute_readiness,
+    stale_requests,
     validate_graph,
 )
 from intake_cli.plan_compiler import PlanCompileError, PlanConfig, compile_plan
@@ -503,6 +506,18 @@ def _add_scaffold_parser(
     int_p.set_defaults(handler=_cmd_scaffold_interview)
 
 
+def _cmd_stale(args: argparse.Namespace) -> int:
+    graph = _load_checked_graph(args)
+    if graph is None:
+        return 1
+    return run_stale_cli(
+        stale_requests(graph),
+        as_of_text=args.as_of,
+        max_age_days=args.max_age_days,
+        as_json=args.as_json,
+    )
+
+
 def _add_compile_plan_parser(
     add_parser: Callable[..., argparse.ArgumentParser],
 ) -> None:
@@ -600,6 +615,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     _add_scaffold_parser(sub.add_parser)
     _add_compile_plan_parser(sub.add_parser)
+    add_stale_parser(sub.add_parser, _add_repo_args, _today_iso, _cmd_stale)
     return parser
 
 
