@@ -1,0 +1,20 @@
+{
+  "name": "agent-practice-intake-local",
+  "interface": {
+    "displayName": "Agent Practice Intake"
+  },
+  "plugins": [
+    {
+      "name": "agent-practice-intake",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

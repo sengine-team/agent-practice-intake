@@ -1,0 +1,52 @@
+@startuml intake-to-delivery
+!include style.iuml
+title From owner feedback to delivered work
+
+start
+:Owner gives an idea, a change or a UI walkthrough;
+if (One repo, with the skill installed there?) then (yes)
+  :Record the interview in that repo's docs/interviews/;
+else (no)
+  :Record the interview in central Intake;
+endif
+repeat
+  :Split independent observations, keep a quote for each;
+  :Give a numbered written readback;
+repeat while (Owner corrects or is still narrating?) is (yes: keep the original, log the change)
+->no;
+repeat
+  :Take the next observation;
+  if (Demonstrated failure of existing behavior?) then (yes)
+    :File it through the target's bug workflow;
+  elseif (Concrete want?) then (yes)
+    if (Destination repo known?) then (no)
+      :Keep it in the Intake interview
+      until its destination is known;
+    elseif (Several repos must change together?) then (yes)
+      :Parent request in Intake,
+      one child request per repo;
+    else (no)
+      :Proposed request in the affected repo,
+      or link the existing one;
+    endif
+  else (no)
+    :Keep it interview-only and state why;
+  endif
+repeat while (More observations?) is (yes)
+->no;
+:Groom affected backlog items;
+:Send the final readback, showing each item's record;
+note right
+  A later correction that changes
+  a promise is groomed again.
+end note
+if (Owner accepts a request?) then (yes)
+  :Handoff Target links the spec, plan or patch;
+  :Tasks name the criterion they deliver;
+  :Resolution records the check and delivery evidence;
+  :Owner judges whether the need was met;
+else (no)
+  :Request stays Proposed or Deferred;
+endif
+stop
+@enduml

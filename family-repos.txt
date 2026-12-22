@@ -1,0 +1,11 @@
+# Sample list: name, then path. Relative paths start at this file's directory.
+# --family prefers a local list; see docs/features/verify-records.md.
+intake .
+agent-practice-architecture ../agent-practice-architecture
+agent-practice-builds ../agent-practice-builds
+agent-practice-diagramming ../agent-practice-diagramming
+agent-practice-docs ../agent-practice-docs
+agent-practice-ops ../agent-practice-ops
+agent-practice-shared-knowledge ../agent-practice-shared-knowledge
+agent-practice-sprawl ../agent-practice-sprawl
+agent-practice-writing-code ../agent-practice-writing-code

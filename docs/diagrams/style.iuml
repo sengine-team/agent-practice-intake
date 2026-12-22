@@ -1,0 +1,5 @@
+skinparam defaultFontName sans-serif
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #444444
+skinparam ArrowColor #444444

@@ -1,0 +1,72 @@
+[growth]
+mode = "enforce"
+dup_min_lines = 8
+source = ["scripts/*.py", "plugin/scripts/**/*.py", "plugin/skills/**/*.md", "plugin/skills/**/*.json"]
+tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
+generated = []
+vendor = []
+
+[graph]
+# Standalone checker and sibling helpers for the direct script entry point.
+loose = [
+  "scripts/check_work_graphs.py",
+  "scripts/work_graph_scan.py",
+  "scripts/work_graph_validate.py",
+]
+
+[hygiene]
+require_files = ["AGENTS.md"]
+pytest_timeout = false
+max_unpushed_commits = 30
+
+[[module]]
+name = "tests"
+paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
+budget_lines = 700
+reason = "Measured by agent-practice-sprawl on 2026-12-11 with no allowance."
+
+[[module]]
+name = "scripts"
+paths = ["scripts/**"]
+budget_lines = 180
+reason = "Measured by agent-practice-sprawl on 2026-12-11 with no allowance."
+owns = "Check work-graph YAML in this repo against the bundled schema."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "skills"
+paths = ["plugin/skills/**"]
+budget_lines = 244
+reason = "Measured by agent-practice-sprawl on 2026-12-11 with no allowance."
+owns = "Interview, filing, grooming and run-planning instructions agents follow, with the work-graph convention and schema."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "intake-loop"
+paths = ["plugin/scripts/intake_loop/**"]
+tests = ["tests/intake_loop/**"]
+budget_lines = 692
+reason = "Loop-contract parsing, recovery text, and stale close or merge proposals split out of intake-cli to stay under the source-line ceiling."
+owns = "Loop-contract fields, recovery text on irreversible units, and stale close or merge proposals."
+public = ["plugin/scripts/intake_loop/__init__.py"]
+capabilities = []
+consumers = ["intake-cli"]
+
+[[module]]
+name = "intake-cli"
+paths = ["plugin/scripts/**"]
+tests = ["tests/intake_cli/**", "tests/intake_loop/**"]
+budget_lines = 3535
+reason = "Cross-repo work-graph CLI, deterministic record scaffolder, ADR-0003 plan compiler, and unit tests."
+owns = "Cross-repo work-graph validation/impact/ready/questions, record scaffolding, and ADR-0003 plan compilation."
+may_import = ["intake-loop"]
+capabilities = []
+consumers = []
+
+[[module]]
+name = "unassigned"
+paths = []
+budget_lines = 0
+reason = "Measured by agent-practice-sprawl on 2026-12-11 with no allowance."

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Graph records owned by one Markdown document",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "kind", "links"],
+    "properties": {
+      "id": {"$ref": "#/$defs/id"},
+      "kind": {"enum": ["observation", "request", "rule", "criterion", "task", "question"]},
+      "question": {"$ref": "#/$defs/question"},
+      "check": {"type": "string", "minLength": 1},
+      "state": {"enum": ["open", "in_progress", "done", "cancelled"]},
+      "links": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "part_of": {"$ref": "#/$defs/id"},
+          "governed_by": {"$ref": "#/$defs/ids"},
+          "originates_from": {"$ref": "#/$defs/ids"},
+          "blocked_by": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["target", "release_check"],
+              "properties": {
+                "target": {"$ref": "#/$defs/id"},
+                "release_check": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        }
+      }
+    },
+    "allOf": [
+      {"if": {"properties": {"kind": {"const": "question"}}}, "then": {"required": ["question"]}, "else": {"not": {"required": ["question"]}}},
+      {"if": {"properties": {"kind": {"const": "task"}}}, "then": {"required": ["state", "check"]}, "else": {"not": {"required": ["state"]}}},
+      {"if": {"properties": {"kind": {"const": "criterion"}}}, "then": {"required": ["check"]}}
+    ]
+  },
+  "$defs": {
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt", "route", "status", "affects"],
+      "properties": {
+        "prompt": {"$ref": "#/$defs/text"},
+        "route": {"enum": ["agent_investigates", "assume_pending_override", "human_decides"]},
+        "status": {"enum": ["open", "answered"]},
+        "affects": {"allOf": [{"$ref": "#/$defs/ids"}], "minItems": 1},
+        "assumption": {"$ref": "#/$defs/text"},
+        "escalate_when": {"$ref": "#/$defs/text"},
+        "answer": {"$ref": "#/$defs/text"},
+        "answered_by": {"enum": ["agent", "human"]},
+        "evidence": {"$ref": "#/$defs/text"}
+      },
+      "allOf": [
+        {"if": {"properties": {"route": {"const": "assume_pending_override"}}}, "then": {"required": ["assumption", "escalate_when"]}},
+        {"if": {"properties": {"route": {"const": "agent_investigates"}}}, "then": {"required": ["escalate_when"]}},
+        {"if": {"properties": {"status": {"const": "answered"}}}, "then": {"required": ["answer", "answered_by", "evidence"]}, "else": {"not": {"anyOf": [{"required": ["answer"]}, {"required": ["answered_by"]}, {"required": ["evidence"]}]}}},
+        {"if": {"properties": {"route": {"const": "human_decides"}, "status": {"const": "answered"}}}, "then": {"properties": {"answered_by": {"const": "human"}}}}
+      ]
+    },
+    "text": {"type": "string", "pattern": "\\S"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*$"},
+    "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+  }
+}

@@ -1,0 +1,42 @@
+@startuml question-routes
+!include style.iuml
+title How an open question is resolved
+
+start
+:Give the question one stable ID, store it with its source,
+link originates_from and question.affects;
+switch (Route?)
+case (agent_investigates)
+  :Agent checks code, docs or observed behavior;
+  if (Escalation trigger met?) then (yes)
+    :Keep the ID, set route to human_decides,
+    log the trigger, ask the owner;
+  endif
+case (assume_pending_override)
+  :State the reversible assumption and its escalation trigger;
+  :Show it to the owner; proceed only with
+  authorized work within the assumption;
+  if (Escalation trigger met?) then (yes)
+    :Keep the ID, set route to human_decides,
+    log the trigger, ask the owner;
+  endif
+case (human_decides)
+  :Ask the owner; independent work continues;
+endswitch
+if (Answered?) then (no)
+  :Question stays open. Silence leaves it open.
+  Affected work continues unless a task
+  names it in blocked_by;
+  stop
+else (yes)
+endif
+if (Owner overrides an earlier answer or assumption?) then (yes)
+  :Keep the previous one in the log,
+  record the owner's words and source;
+  :Groom affected work before using the decision;
+endif
+:Record answer, answered_by and evidence;
+:Check each blocked task's release condition
+before reporting it ready;
+stop
+@enduml

@@ -1,0 +1,13 @@
+{
+  "name": "agent-practice-intake-local",
+  "owner": {
+    "name": "ntwest"
+  },
+  "plugins": [
+    {
+      "name": "agent-practice-intake",
+      "source": "./plugin"
+    }
+  ],
+  "description": "Collect requirements from ideas, existing workflows and spoken UI feedback."
+}
