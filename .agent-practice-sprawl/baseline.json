@@ -1,6 +1,5 @@
 {
   "graph_rule": 1,
-  "identity_origin": "e88096de5f5f19b5c69d35282c881b00461806c5",
   "sections": {
     "arch-api-break": {},
     "arch-dead-code": {},
