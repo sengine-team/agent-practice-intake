@@ -67,6 +67,10 @@ docs:
 agent-practice-sprawl *args:
     agent-practice-sprawl check --no-update "$@"
 
+# Time `just ci` against its recorded wall-time budget. Runs the full CI 11 times, so never call it from ci.
+agent-practice-sprawl-perf *args:
+    @agent-practice-sprawl perf --no-update "$@"
+
 [doc("Run pytest for changes since BASE and direct consumers. Uncertain selections run the full suite.")]
 test-changed base="origin/master" *args:
     #!/usr/bin/env bash
