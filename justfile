@@ -13,7 +13,7 @@ _wait-cpu:
     @if command -v wait-for-cpu >/dev/null 2>&1; then wait-for-cpu; fi
 
 # Run every repository check.
-check: _wait-cpu check-plugin check-work-graphs test-work-graphs test-intake-cli lint docs agent-practice-sprawl test-install
+check: _wait-cpu check-plugin check-work-graphs test-work-graphs test-intake-cli lint docs sprawl test-install
 
 # Full CI gate.
 ci: _wait-cpu check
@@ -64,11 +64,15 @@ docs:
     agent-practice-docs check --strict
 
 # Compare growth with the Sprawl baseline. Pass options such as --format json.
-agent-practice-sprawl *args:
+sprawl *args:
     agent-practice-sprawl check --no-update "$@"
 
+# Run read-only Sprawl audit against per-language base standards and integration-point complexity.
+sprawl-audit *args:
+    @agent-practice-sprawl audit "$@"
+
 # Time `just ci` against its recorded wall-time budget. Runs the full CI 11 times, so never call it from ci.
-agent-practice-sprawl-perf *args:
+sprawl-perf *args:
     @agent-practice-sprawl perf --no-update "$@"
 
 [doc("Run pytest for changes since BASE and direct consumers. Uncertain selections run the full suite.")]
